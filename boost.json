@@ -2,8 +2,29 @@
     "agents": [
         "copilot"
     ],
+    "cloud": false,
     "guidelines": true,
-    "herd_mcp": false,
     "mcp": true,
-    "sail": false
+    "nightwatch": false,
+    "packages": [
+        "filament/filament",
+        "spatie/laravel-activitylog",
+        "spatie/laravel-medialibrary",
+        "spatie/laravel-multitenancy",
+        "spatie/laravel-permission",
+        "spatie/laravel-translatable"
+    ],
+    "sail": false,
+    "skills": [
+        "infer-conventions",
+        "laravel-best-practices",
+        "testing-best-practices",
+        "tailwindcss-development",
+        "filament-development",
+        "activitylog-development",
+        "medialibrary-development",
+        "laravel-multitenancy-development",
+        "laravel-permission-development",
+        "translatable-development"
+    ]
 }
