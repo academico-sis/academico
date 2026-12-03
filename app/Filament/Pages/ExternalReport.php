@@ -106,7 +106,7 @@ class ExternalReport extends ReportPage
             $stats = new StatService(external: true, reference: $period, partner: $selectedPartner);
 
             $courses = $stats->coursesCount();
-            $partnerships = $stats->partnershipsCount();
+            $partnerIds = $stats->partnerIds();
             $enrollments = $stats->enrollmentsCount();
             $students = $stats->studentsCount();
             $taughtHours = $stats->taughtHoursCount();
@@ -126,7 +126,7 @@ class ExternalReport extends ReportPage
                     'taught_hours' => 0,
                     'sold_hours' => 0,
                     'courses' => 0,
-                    'partnerships' => 0,
+                    'partner_ids' => collect(),
                 ];
             }
 
@@ -134,7 +134,7 @@ class ExternalReport extends ReportPage
                 'name' => $period->name,
                 'year_id' => $period->year_id,
                 'courses' => $courses,
-                'partnerships' => $partnerships,
+                'partnerships' => $partnerIds->count(),
                 'enrollments' => $enrollments,
                 'students' => $students,
                 'taught_hours' => $taughtHours,
@@ -151,6 +151,7 @@ class ExternalReport extends ReportPage
             $yearData[$currentYearId]['taught_hours'] += $taughtHours;
             $yearData[$currentYearId]['sold_hours'] += $soldHours;
             $yearData[$currentYearId]['courses'] += $courses;
+            $yearData[$currentYearId]['partner_ids'] = $yearData[$currentYearId]['partner_ids']->merge($partnerIds)->unique();
         }
 
         // Build flat report data with year summary rows
@@ -168,7 +169,7 @@ class ExternalReport extends ReportPage
                     'name' => $yd['year_name'].' '.__('Total'),
                     'year_id' => $yearId,
                     'courses' => $yd['courses'],
-                    'partnerships' => $yearData[$yearId]['partnerships'] ?? 0,
+                    'partnerships' => $yd['partner_ids']->count(),
                     'enrollments' => $yd['enrollments'],
                     'students' => $yd['students'],
                     'taught_hours' => $yd['taught_hours'],

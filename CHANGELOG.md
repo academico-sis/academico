@@ -48,6 +48,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - Missing and wrong translations in French, Spanish and Portuguese: labels that Filament built from English field and relation names (such as "Enrollments" on the student page), Laravel's validation, login, password reset and pagination messages, recent Filament strings ("No results", "Loading..."), dates with English month names, missing keys and typos. A test now checks that every translation key used in the code exists in every language.
+- The year totals of the external courses report always showed 0 partnerships. They now count each partner of the year once.
 - The development container trusts the bind-mounted checkout, so startup no longer reports a fatal Git "dubious ownership" error.
 - The seeded attendance types now have a color, so each series of the attendance reports is displayed in a different color instead of the grey fallback.
 - The taught and sold hours of the reports counted 0 hours for courses without a remote volume (or without an in-person volume).
