@@ -152,7 +152,7 @@ class InvoiceResource extends Resource
                 TextColumn::make('mobile_invoice')
                     ->label(__('Invoice'))
                     ->state(fn ($record) => $record->invoice_reference.' · '.$record->invoiceType?->name)
-                    ->description(fn ($record) => $record->client_name.' · '.$record->date?->format('M j, Y'))
+                    ->description(fn ($record) => $record->client_name.' · '.$record->date?->isoFormat('ll'))
                     ->searchable(query: fn ($query, $search) => $query->where('client_name', 'like', "%{$search}%")->orWhere('invoice_number', 'like', "%{$search}%"))
                     ->wrap()
                     ->hiddenFrom('md'),

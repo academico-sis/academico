@@ -63,8 +63,11 @@ class CourseEnrollments extends Page implements HasTable
     {
         return $table
             ->query(fn (): Builder => $this->getRecord()->enrollments()->getQuery())
+            ->modelLabel(__('Enrollment'))
+            ->pluralModelLabel(__('Enrollments'))
             ->columns([
                 TextColumn::make('id')
+                    ->label(__('ID'))
                     ->sortable(),
                 TextColumn::make('student.user.lastname')
                     ->label(__('Last name'))

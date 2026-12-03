@@ -28,15 +28,29 @@ class ReferenceDataSeeder extends Seeder
         $this->seedPaymentMethods();
     }
 
+    /**
+     * The value in the institution language, or in English when there is none.
+     *
+     * Translatable fields are read and saved in a single language (see HasFallbackTranslations): saving all
+     * the translations would keep only the last one, whatever the language of the institution.
+     *
+     * @param  array<string, string>  $translations
+     */
+    protected function translated(array $translations): string
+    {
+        return $translations[app()->getLocale()] ?? $translations['en'];
+    }
+
     protected function seedCampuses(): void
     {
         Campus::create([
             'id' => 1,
-            'name' => [
+            'name' => $this->translated([
                 'en' => 'Internal',
                 'es' => 'Interno',
                 'fr' => 'Interne',
-            ],
+                'pt' => 'Interno',
+            ]),
         ]);
     }
 
@@ -44,47 +58,52 @@ class ReferenceDataSeeder extends Seeder
     {
         EnrollmentStatusType::create([
             'id' => 1,
-            'name' => [
+            'name' => $this->translated([
                 'es' => 'PENDIENTE',
                 'en' => 'PENDING',
                 'fr' => 'NON-PAYÉ',
-            ],
+                'pt' => 'PENDENTE',
+            ]),
         ]);
 
         EnrollmentStatusType::create([
             'id' => 2,
-            'name' => [
+            'name' => $this->translated([
                 'es' => 'PAGADA',
                 'en' => 'PAID',
                 'fr' => 'PAYÉ',
-            ],
+                'pt' => 'PAGA',
+            ]),
         ]);
 
         EnrollmentStatusType::create([
             'id' => 3,
-            'name' => [
+            'name' => $this->translated([
                 'es' => 'ANULADA',
                 'en' => 'CANCELED',
                 'fr' => 'ANNULÉ',
-            ],
+                'pt' => 'CANCELADA',
+            ]),
         ]);
 
         EnrollmentStatusType::create([
             'id' => 4,
-            'name' => [
+            'name' => $this->translated([
                 'es' => 'TRASPASO',
-                'en' => 'TRANSFERED',
+                'en' => 'TRANSFERRED',
                 'fr' => 'TRANSFÉRÉ',
-            ],
+                'pt' => 'TRANSFERIDA',
+            ]),
         ]);
 
         EnrollmentStatusType::create([
             'id' => 5,
-            'name' => [
-                'es' => 'DEVOLUCION',
+            'name' => $this->translated([
+                'es' => 'DEVOLUCIÓN',
                 'en' => 'REFUND',
                 'fr' => 'REMBOURSÉ',
-            ],
+                'pt' => 'REEMBOLSADA',
+            ]),
         ]);
     }
 
@@ -92,44 +111,50 @@ class ReferenceDataSeeder extends Seeder
     {
         ResultType::create([
             'id' => 1,
-            'name' => [
+            'name' => $this->translated([
                 'fr' => 'VALIDÉ',
                 'es' => 'APROBADO',
                 'en' => 'PASS',
-            ],
-            'description' => [
+                'pt' => 'APROVADO',
+            ]),
+            'description' => $this->translated([
                 'fr' => 'Peut passer au niveau suivant',
                 'es' => 'Puede pasar al nivel siguiente',
                 'en' => 'May go to the next level',
-            ],
+                'pt' => 'Pode passar para o nível seguinte',
+            ]),
         ]);
 
         ResultType::create([
             'id' => 2,
-            'name' => [
+            'name' => $this->translated([
                 'fr' => 'NON-VALIDÉ',
                 'es' => 'REPROBADO',
                 'en' => 'FAIL',
-            ],
-            'description' => [
+                'pt' => 'REPROVADO',
+            ]),
+            'description' => $this->translated([
                 'fr' => 'Ne peut pas passer au niveau suivant',
                 'es' => 'No puede pasar al nivel siguiente',
                 'en' => 'Cannot go to the next level',
-            ],
+                'pt' => 'Não pode passar para o nível seguinte',
+            ]),
         ]);
 
         ResultType::create([
             'id' => 3,
-            'name' => [
+            'name' => $this->translated([
                 'fr' => 'VOIR COORD. PEDA',
                 'es' => 'VER COORD. PEDA',
                 'en' => 'SEE DIR.',
-            ],
-            'description' => [
+                'pt' => 'VER COORD. PED.',
+            ]),
+            'description' => $this->translated([
                 'fr' => 'Vérifier le résultat avec la direction pédagogique',
                 'es' => 'Ver con la dirección pedagógica',
                 'en' => 'Check results with the Pedagogy department',
-            ],
+                'pt' => 'Verificar o resultado com a coordenação pedagógica',
+            ]),
         ]);
     }
 
@@ -137,12 +162,12 @@ class ReferenceDataSeeder extends Seeder
     {
         EvaluationType::create([
             'id' => 1,
-            'name' => 'NOTES',
+            'name' => $this->translated(['en' => 'GRADES', 'es' => 'NOTAS', 'fr' => 'NOTES', 'pt' => 'NOTAS']),
         ]);
 
         EvaluationType::create([
             'id' => 2,
-            'name' => 'COMPÉTENCES',
+            'name' => $this->translated(['en' => 'SKILLS', 'es' => 'COMPETENCIAS', 'fr' => 'COMPÉTENCES', 'pt' => 'COMPETÊNCIAS']),
         ]);
     }
 
@@ -150,7 +175,7 @@ class ReferenceDataSeeder extends Seeder
     {
         AttendanceType::create([
             'id' => 1,
-            'name' => ['fr' => 'PRÉSENT(E)', 'es' => 'PRESENTE', 'en' => 'PRESENT'],
+            'name' => $this->translated(['fr' => 'PRÉSENT(E)', 'es' => 'PRESENTE', 'en' => 'PRESENT', 'pt' => 'PRESENTE']),
             'class' => 'success',
             'color' => '#00C851',
             'icon' => '<i class="la la-user"></i>',
@@ -158,7 +183,7 @@ class ReferenceDataSeeder extends Seeder
 
         AttendanceType::create([
             'id' => 2,
-            'name' => ['fr' => 'PRÉSENCE PARTIELLE', 'es' => 'PRESENCIA PARCIAL', 'en' => 'PARTIAL PRESENCE'],
+            'name' => $this->translated(['fr' => 'PRÉSENCE PARTIELLE', 'es' => 'PRESENCIA PARCIAL', 'en' => 'PARTIAL PRESENCE', 'pt' => 'PRESENÇA PARCIAL']),
             'class' => 'warning',
             'color' => '#FFBB33',
             'icon' => '<i class="la la-clock-o"></i>',
@@ -166,7 +191,7 @@ class ReferenceDataSeeder extends Seeder
 
         AttendanceType::create([
             'id' => 3,
-            'name' => ['fr' => 'EXCUSÉ(E)', 'es' => 'JUSTIFICADO', 'en' => 'EXCUSED'],
+            'name' => $this->translated(['fr' => 'EXCUSÉ(E)', 'es' => 'JUSTIFICADO', 'en' => 'EXCUSED', 'pt' => 'JUSTIFICADO(A)']),
             'class' => 'info',
             'color' => '#33B5E5',
             'icon' => '<i class="la la-exclamation"></i>',
@@ -174,7 +199,7 @@ class ReferenceDataSeeder extends Seeder
 
         AttendanceType::create([
             'id' => 4,
-            'name' => ['fr' => 'ABSENT(E)', 'es' => 'AUSENTE', 'en' => 'ABSENT'],
+            'name' => $this->translated(['fr' => 'ABSENT(E)', 'es' => 'AUSENTE', 'en' => 'ABSENT', 'pt' => 'AUSENTE']),
             'class' => 'danger',
             'color' => '#ff4444',
             'icon' => '<i class="la la-user-times"></i>',
@@ -185,12 +210,12 @@ class ReferenceDataSeeder extends Seeder
     {
         ContactRelationship::create([
             'id' => 1,
-            'name' => ['fr' => 'FAMILLE', 'es' => 'FAMILIA', 'en' => 'FAMILY'],
+            'name' => $this->translated(['fr' => 'FAMILLE', 'es' => 'FAMILIA', 'en' => 'FAMILY', 'pt' => 'FAMÍLIA']),
         ]);
 
         ContactRelationship::create([
             'id' => 2,
-            'name' => ['fr' => 'TRAVAIL', 'es' => 'TRABAJO', 'en' => 'WORK'],
+            'name' => $this->translated(['fr' => 'TRAVAIL', 'es' => 'TRABAJO', 'en' => 'WORK', 'pt' => 'TRABALHO']),
         ]);
     }
 
@@ -198,22 +223,22 @@ class ReferenceDataSeeder extends Seeder
     {
         SkillScale::create([
             'id' => 1,
-            'shortname' => ['fr' => 'NON', 'es' => 'NO', 'en' => 'NO'],
-            'name' => ['fr' => 'NON-ACQUIS', 'es' => 'NO ADQUIRIDO', 'en' => 'NOT ACQUIRED'],
+            'shortname' => $this->translated(['fr' => 'NON', 'es' => 'NO', 'en' => 'NO', 'pt' => 'NÃO']),
+            'name' => $this->translated(['fr' => 'NON-ACQUIS', 'es' => 'NO ADQUIRIDO', 'en' => 'NOT ACQUIRED', 'pt' => 'NÃO ADQUIRIDO']),
             'value' => 0,
         ]);
 
         SkillScale::create([
             'id' => 2,
-            'shortname' => ['fr' => 'EC', 'es' => 'EC', 'en' => 'WIP'],
-            'name' => ['fr' => 'EN COURS', 'es' => 'EN CURSO DE ADQUISICIÓN', 'en' => 'IN PROGRESS'],
+            'shortname' => $this->translated(['fr' => 'EC', 'es' => 'EC', 'en' => 'WIP', 'pt' => 'EA']),
+            'name' => $this->translated(['fr' => 'EN COURS', 'es' => 'EN CURSO DE ADQUISICIÓN', 'en' => 'IN PROGRESS', 'pt' => 'EM AQUISIÇÃO']),
             'value' => 0.4,
         ]);
 
         SkillScale::create([
             'id' => 3,
-            'shortname' => ['fr' => 'OUI', 'es' => 'SI', 'en' => 'YES'],
-            'name' => ['fr' => 'ACQUIS', 'es' => 'ADQUIRIDO', 'en' => 'ACQUIRED'],
+            'shortname' => $this->translated(['fr' => 'OUI', 'es' => 'SÍ', 'en' => 'YES', 'pt' => 'SIM']),
+            'name' => $this->translated(['fr' => 'ACQUIS', 'es' => 'ADQUIRIDO', 'en' => 'ACQUIRED', 'pt' => 'ADQUIRIDO']),
             'value' => 1,
         ]);
     }
@@ -222,33 +247,42 @@ class ReferenceDataSeeder extends Seeder
     {
         LeaveType::create([
             'id' => 1,
-            'name' => ['fr' => 'JOUR FÉRIÉ', 'es' => 'FERIADO', 'en' => 'NATIONAL HOLIDAY'],
+            'name' => $this->translated(['fr' => 'JOUR FÉRIÉ', 'es' => 'FERIADO', 'en' => 'NATIONAL HOLIDAY', 'pt' => 'FERIADO']),
         ]);
 
         LeaveType::create([
             'id' => 2,
-            'name' => ['fr' => 'CONGÉ', 'es' => 'VACACIONES', 'en' => 'LEAVE'],
+            'name' => $this->translated(['fr' => 'CONGÉ', 'es' => 'VACACIONES', 'en' => 'LEAVE', 'pt' => 'FÉRIAS']),
         ]);
 
         LeaveType::create([
             'id' => 3,
-            'name' => ['fr' => 'SPÉCIAL', 'es' => 'ESPECIAL', 'en' => 'SPECIAL'],
+            'name' => $this->translated(['fr' => 'SPÉCIAL', 'es' => 'ESPECIAL', 'en' => 'SPECIAL', 'pt' => 'ESPECIAL']),
         ]);
 
         LeaveType::create([
             'id' => 4,
-            'name' => ['fr' => 'RÉCUPÉRATION', 'es' => 'RECUPERACIÓN', 'en' => 'RECOVERY'],
+            'name' => $this->translated(['fr' => 'RÉCUPÉRATION', 'es' => 'RECUPERACIÓN', 'en' => 'RECOVERY', 'pt' => 'FOLGA COMPENSATÓRIA']),
         ]);
 
         LeaveType::create([
             'id' => 5,
-            'name' => ['fr' => 'MALADIE', 'es' => 'ENFERMEDAD', 'en' => 'SICK LEAVE'],
+            'name' => $this->translated(['fr' => 'MALADIE', 'es' => 'ENFERMEDAD', 'en' => 'SICK LEAVE', 'pt' => 'LICENÇA MÉDICA']),
         ]);
     }
 
     protected function seedPaymentMethods(): void
     {
-        Paymentmethod::create(['id' => 1, 'name' => 'Credit Card', 'code' => 'TC']);
-        Paymentmethod::create(['id' => 2, 'name' => 'Cash', 'code' => 'EFECT']);
+        Paymentmethod::create([
+            'id' => 1,
+            'name' => $this->translated(['en' => 'Credit Card', 'es' => 'Tarjeta de crédito', 'fr' => 'Carte bancaire', 'pt' => 'Cartão de crédito']),
+            'code' => 'TC',
+        ]);
+
+        Paymentmethod::create([
+            'id' => 2,
+            'name' => $this->translated(['en' => 'Cash', 'es' => 'Efectivo', 'fr' => 'Espèces', 'pt' => 'Dinheiro']),
+            'code' => 'EFECT',
+        ]);
     }
 }

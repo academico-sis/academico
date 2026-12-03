@@ -16,9 +16,16 @@ class EnrollmentsRelationManager extends RelationManager
 {
     protected static string $relationship = 'enrollments';
 
+    public static function getTitle(mixed $ownerRecord, string $pageClass): string
+    {
+        return __('Enrollments');
+    }
+
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('Enrollment'))
+            ->pluralModelLabel(__('Enrollments'))
             ->modifyQueryUsing(fn (Builder $query) => $query->with([
                 'course.events',
                 'course.teacher',

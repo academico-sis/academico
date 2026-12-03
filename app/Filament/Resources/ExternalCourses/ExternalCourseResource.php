@@ -148,7 +148,7 @@ class ExternalCourseResource extends Resource
                 TextColumn::make('mobile_details')
                     ->label(__('Details'))
                     ->state(fn ($record) => collect([$record->teacher?->user?->name, $record->room?->name])->filter()->implode(' · '))
-                    ->description(fn ($record) => $record->start_date?->format('M j, Y').' → '.$record->end_date?->format('M j, Y'))
+                    ->description(fn ($record) => $record->start_date?->isoFormat('ll').' → '.$record->end_date?->isoFormat('ll'))
                     ->wrap()
                     ->hiddenFrom('md'),
                 // Desktop columns
@@ -198,7 +198,7 @@ class ExternalCourseResource extends Resource
                     ->label(__('Start Date'))
                     ->date()
                     ->sortable()
-                    ->description(fn ($record) => $record->end_date?->format('M j, Y'))
+                    ->description(fn ($record) => $record->end_date?->isoFormat('ll'))
                     ->visibleFrom('md'),
             ])
             ->defaultSort('id', 'desc')

@@ -433,6 +433,34 @@ class StudentAccount extends Component
         };
     }
 
+    /**
+     * Names of the fields in validation messages, in the language of the student.
+     *
+     * @return array<string, string>
+     */
+    protected function validationAttributes(): array
+    {
+        return [
+            'firstname' => __('First name'),
+            'lastname' => __('Last name'),
+            'current_password' => __('Current Password'),
+            'password' => __('New Password'),
+            'idnumber' => __('ID Number'),
+            'address' => __('Address'),
+            'birthdate' => __('Date of birth'),
+            'phonenumbers' => __('Phone Numbers'),
+            'phonenumbers.*.phone_number' => __('Phone number'),
+            'profession' => __('Profession'),
+            'institution' => __('Institution'),
+            'photo' => __('Profile picture'),
+            'contacts.*.firstname' => __('First name'),
+            'contacts.*.lastname' => __('Last name'),
+            'contacts.*.email' => __('Email'),
+            'contacts.*.phonenumbers' => __('Phone Numbers'),
+            'contacts.*.phonenumbers.*.phone_number' => __('Phone number'),
+        ];
+    }
+
     public function render(): View
     {
         return view('livewire.student-account')

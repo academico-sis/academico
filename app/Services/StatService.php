@@ -8,6 +8,7 @@ use App\Models\Partner;
 use App\Models\Period;
 use App\Models\Year;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 
@@ -36,9 +37,19 @@ class StatService
         return $this->coursesQuery->count();
     }
 
+    /**
+     * The distinct partners of the courses, so that totals over several periods count each partner once.
+     *
+     * @return Collection<int, int>
+     */
+    public function partnerIds(): Collection
+    {
+        return $this->coursesQuery->pluck('partner_id')->unique()->values();
+    }
+
     public function partnershipsCount(): int
     {
-        return $this->coursesQuery->pluck('partner_id')->unique()->count();
+        return $this->partnerIds()->count();
     }
 
     public function enrollmentsCount(): int

@@ -29,6 +29,8 @@ class ScholarshipsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('Scholarship'))
+            ->pluralModelLabel(__('Scholarships'))
             ->columns([
                 TextColumn::make('name')
                     ->label(__('Name')),

@@ -61,6 +61,8 @@ class CommentsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('Comment'))
+            ->pluralModelLabel(__('Comments'))
             ->columns([
                 TextColumn::make('author.name')
                     ->label(__('Author')),

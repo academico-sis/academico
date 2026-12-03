@@ -85,7 +85,7 @@ class ScheduledPaymentResource extends Resource
                 TextColumn::make('mobile_student')
                     ->label(__('Student'))
                     ->state(fn ($record) => $record->enrollment?->student?->user?->lastname.' '.$record->enrollment?->student?->user?->firstname)
-                    ->description(fn ($record) => $record->date?->format('M j, Y'))
+                    ->description(fn ($record) => $record->date?->isoFormat('ll'))
                     ->searchable(query: fn ($query, $search) => $query->whereHas('enrollment.student.user', fn ($q) => $q->where('lastname', 'like', "%{$search}%")->orWhere('firstname', 'like', "%{$search}%")))
                     ->wrap()
                     ->hiddenFrom('md'),

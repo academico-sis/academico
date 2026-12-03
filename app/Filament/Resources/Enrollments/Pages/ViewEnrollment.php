@@ -216,7 +216,8 @@ class ViewEnrollment extends ViewRecord
                                             ->icon('heroicon-o-document-text')
                                             ->schema([
                                                 Placeholder::make('invoices_list')
-                                                    ->label('')
+                                                    ->label(__('Invoices'))
+                                                    ->hiddenLabel()
                                                     ->content(fn () => new HtmlString($this->getInvoicesHtml())),
                                             ]),
                                         Tab::make(__('Books'))

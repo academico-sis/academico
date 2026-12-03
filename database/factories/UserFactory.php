@@ -13,13 +13,16 @@ class UserFactory extends Factory
 {
     protected $model = User::class;
 
+    /** Hashing is slow on purpose: the users made by the factory share the same password hash */
+    protected static ?string $password = null;
+
     public function definition(): array
     {
         return [
             'firstname' => fake()->firstName(),
             'lastname' => fake()->lastName(),
             'email' => fake()->unique()->safeEmail(),
-            'password' => Hash::make('password'),
+            'password' => static::$password ??= Hash::make('password'),
             'locale' => fake()->randomElement(['en', 'es', 'fr', 'pt']),
         ];
     }

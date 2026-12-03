@@ -27,6 +27,7 @@ class CreateLeave extends CreateRecord
                 ->required()
                 ->searchable(),
             Select::make('leave_type_id')
+                ->label(__('Leave Type'))
                 ->relationship('leaveType', 'name')
                 ->required()
                 ->preload(),

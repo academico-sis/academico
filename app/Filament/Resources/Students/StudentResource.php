@@ -135,7 +135,7 @@ class StudentResource extends Resource
     {
         return $schema
             ->components([
-                Tabs::make('Student')
+                Tabs::make(__('Student'))
                     ->columnSpanFull()
                     ->tabs([
                         Tab::make(__('Student Info'))
@@ -183,7 +183,9 @@ class StudentResource extends Resource
                                     ->preload()
                                     ->searchable()
                                     ->createOptionForm([
-                                        TextInput::make('name')->required(),
+                                        TextInput::make('name')
+                                            ->label(__('Name'))
+                                            ->required(),
                                     ])
                                     ->nullable(),
                                 Select::make('institution_id')
@@ -192,7 +194,9 @@ class StudentResource extends Resource
                                     ->preload()
                                     ->searchable()
                                     ->createOptionForm([
-                                        TextInput::make('name')->required(),
+                                        TextInput::make('name')
+                                            ->label(__('Name'))
+                                            ->required(),
                                     ])
                                     ->nullable(),
                                 Repeater::make('phone')
