@@ -42,6 +42,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Private files (student photos, certificate signatures) are served under `/private/` instead of `/storage/`. Files of the public disk that are not under the `public/storage` link, such as those of other institutions, are served by the application.
 - Scheduled tasks run for each institution, at its time and in its timezone. A failure for one institution is reported and the others still run. Each task accepts `--tenant` to run for some institutions only.
 - The database queue, job batches, failed jobs and the database cache use the landlord connection, shared by all institutions (`DB_QUEUE_CONNECTION` and `DB_CACHE_CONNECTION` can still change it). For a single institution, this is the same database as before. Queued jobs are now dispatched once the database transaction that queued them is committed.
+- The sample data (`TestSeeder`) covers several school years: four terms a year from three years ago up to the next term, the CEFR levels (A1.1 to C2) with their books, skills and grades, growing enrollments, results, attendance, teacher leaves and partner courses, so that every report has data to compare. It runs in a few seconds.
 - The reference data (enrollment statuses, results, attendance and leave types, campuses…) is seeded in the institution language, with Portuguese values added. These names are stored in a single language: previously the seeder kept the last language of each list, so a French interface showed "PAYÉ" next to "PRESENT" and "PASS".
 
 ### Fixed
