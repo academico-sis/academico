@@ -222,7 +222,8 @@ class CheckoutPage extends Page
                                 ->columnSpan(8)
                                 ->schema([
                                     Repeater::make('products')
-                                        ->label('')
+                                        ->label(__('Products'))
+                                        ->hiddenLabel()
                                         ->schema([
                                             TextInput::make('product_name')
                                                 ->label(__('Product'))
@@ -350,7 +351,8 @@ class CheckoutPage extends Page
                                         ->visible(fn () => config('invoicing.price_categories_enabled') && $this->enrollment)
                                         ->schema([
                                             Placeholder::make('price_category_buttons')
-                                                ->label('')
+                                                ->label(__('Price category'))
+                                                ->hiddenLabel()
                                                 ->content(fn () => new HtmlString(
                                                     '<div class="flex flex-col gap-2">'
                                                     .'<button type="button" wire:click="setPriceCategory(\'price\')" class="fi-btn fi-btn-size-sm fi-color-gray rounded-lg px-3 py-1.5 text-sm font-medium text-gray-700 bg-white shadow-sm ring-1 ring-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-200 dark:ring-gray-600">'.__('Price A').' ('.($this->enrollment?->course?->price ?? 0).')</button>'
@@ -371,7 +373,8 @@ class CheckoutPage extends Page
                                 ->columnSpan(8)
                                 ->schema([
                                     Placeholder::make('products_summary')
-                                        ->label('')
+                                        ->label(__('Products Summary'))
+                                        ->hiddenLabel()
                                         ->content(fn ($get) => new HtmlString($this->getProductsSummaryHtml($get('products')))),
                                     Repeater::make('payments')
                                         ->label(__('Payments'))

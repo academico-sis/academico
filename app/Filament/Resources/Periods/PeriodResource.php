@@ -72,6 +72,7 @@ class PeriodResource extends Resource
                     ->preload()
                     ->createOptionForm([
                         TextInput::make('name')
+                            ->label(__('Name'))
                             ->required()
                             ->minLength(1)
                             ->maxLength(10),
@@ -105,7 +106,7 @@ class PeriodResource extends Resource
                 TextColumn::make('mobile_period')
                     ->label(__('Period'))
                     ->state(fn ($record) => $record->name)
-                    ->description(fn ($record) => collect([$record->year?->name, $record->start?->format('M j, Y').' → '.$record->end?->format('M j, Y')])->filter()->implode(' · '))
+                    ->description(fn ($record) => collect([$record->year?->name, $record->start?->isoFormat('ll').' → '.$record->end?->isoFormat('ll')])->filter()->implode(' · '))
                     ->searchable(query: fn ($query, $search) => $query->where('name', 'like', "%{$search}%"))
                     ->wrap()
                     ->hiddenFrom('md'),

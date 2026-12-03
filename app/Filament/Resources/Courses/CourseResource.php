@@ -89,7 +89,7 @@ class CourseResource extends Resource
     {
         return $schema
             ->components([
-                Tabs::make('Course')
+                Tabs::make(__('Course'))
                     ->columnSpanFull()
                     ->tabs([
                         Tab::make(__('Course info'))
@@ -256,6 +256,7 @@ class CourseResource extends Resource
                                     ->label(__('Recurring schedule'))
                                     ->schema([
                                         Select::make('day')
+                                            ->label(__('Day'))
                                             ->options([
                                                 0 => __('Sunday'),
                                                 1 => __('Monday'),
@@ -267,9 +268,11 @@ class CourseResource extends Resource
                                             ])
                                             ->required(),
                                         TimePicker::make('start')
+                                            ->label(__('Start'))
                                             ->required()
                                             ->seconds(false),
                                         TimePicker::make('end')
+                                            ->label(__('End'))
                                             ->after('start')
                                             ->required()
                                             ->seconds(false),
@@ -314,8 +317,8 @@ class CourseResource extends Resource
                 // Mobile: stacked dates (start → end)
                 TextColumn::make('mobile_dates')
                     ->label(__('Dates'))
-                    ->state(fn ($record) => $record->start_date?->format('M j, Y'))
-                    ->description(fn ($record) => $record->end_date?->format('M j, Y'))
+                    ->state(fn ($record) => $record->start_date?->isoFormat('ll'))
+                    ->description(fn ($record) => $record->end_date?->isoFormat('ll'))
                     ->sortable(query: fn ($query, $direction) => $query->orderBy('start_date', $direction))
                     ->hiddenFrom('md'),
                 // Desktop columns

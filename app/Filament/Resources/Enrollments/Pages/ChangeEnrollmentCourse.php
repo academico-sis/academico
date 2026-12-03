@@ -40,6 +40,8 @@ class ChangeEnrollmentCourse extends Page implements HasTable
 
         return $table
             ->query(fn () => Course::query())
+            ->modelLabel(__('Course'))
+            ->pluralModelLabel(__('Courses'))
             ->columns([
                 TextColumn::make('rhythm.name')
                     ->label(__('Rhythm'))

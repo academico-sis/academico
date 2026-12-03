@@ -120,8 +120,8 @@ class EventResource extends Resource
                     ->hiddenFrom('md'),
                 TextColumn::make('mobile_schedule')
                     ->label(__('Schedule'))
-                    ->state(fn ($record) => $record->start?->format('M j, Y H:i'))
-                    ->description(fn ($record) => $record->end?->format('M j, Y H:i'))
+                    ->state(fn ($record) => $record->start?->isoFormat('ll HH:mm'))
+                    ->description(fn ($record) => $record->end?->isoFormat('ll HH:mm'))
                     ->hiddenFrom('md'),
                 // Desktop columns
                 TextColumn::make('name')

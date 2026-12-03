@@ -357,6 +357,39 @@ class RegistrationWizard extends Component
         return $this->steps()[$this->currentStep - 1] ?? 'review';
     }
 
+    /**
+     * Names of the fields in validation messages, in the language of the visitor.
+     *
+     * @return array<string, string>
+     */
+    protected function validationAttributes(): array
+    {
+        return [
+            'firstname' => __('First name'),
+            'lastname' => __('Last name'),
+            'email' => __('Email'),
+            'password' => __('Password'),
+            'gender' => __('Gender'),
+            'idnumber' => __('ID Number'),
+            'birthdate' => __('Date of birth'),
+            'address' => __('Address'),
+            'phonenumbers' => __('Phone Numbers'),
+            'phonenumbers.*' => __('Phone number'),
+            'profession' => __('Profession'),
+            'institution' => __('Institution'),
+            'photo' => __('Profile picture'),
+            'contacts.*.firstname' => __('First name'),
+            'contacts.*.lastname' => __('Last name'),
+            'contacts.*.email' => __('Email'),
+            'contacts.*.idnumber' => __('ID Number'),
+            'contacts.*.address' => __('Address'),
+            'contacts.*.phonenumbers' => __('Phone Numbers'),
+            'contacts.*.phonenumbers.*' => __('Phone number'),
+            'accept_terms' => __('Terms and Conditions'),
+            'accept_rules' => __('School Rules'),
+        ];
+    }
+
     public function render()
     {
         return view('livewire.registration-wizard')

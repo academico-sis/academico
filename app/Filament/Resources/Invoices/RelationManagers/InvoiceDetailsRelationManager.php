@@ -23,6 +23,8 @@ class InvoiceDetailsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('Product'))
+            ->pluralModelLabel(__('Products'))
             ->columns([
                 TextColumn::make('product_name')
                     ->label(__('Product')),

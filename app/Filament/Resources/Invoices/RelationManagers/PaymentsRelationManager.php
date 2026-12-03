@@ -26,6 +26,8 @@ class PaymentsRelationManager extends RelationManager
     public function table(Table $table): Table
     {
         return $table
+            ->modelLabel(__('Payment'))
+            ->pluralModelLabel(__('Payments'))
             ->columns([
                 TextColumn::make('date')
                     ->label(__('Date'))
