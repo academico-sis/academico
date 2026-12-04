@@ -20,7 +20,7 @@ docker compose up -d --wait
 
 The first start takes a few minutes. See the [README](README.md#getting-started) for details, including how to load sample data.
 
-Your checkout is mounted into the containers, so changes to PHP and Blade files are visible immediately. Frontend assets (`resources/css`, `resources/js`) are rebuilt automatically by the `assets` container.
+Your checkout is mounted into the containers, so changes to PHP and Blade files are visible immediately. Frontend assets (`resources/css`) are rebuilt automatically by the `assets` container.
 
 ## Making a change
 

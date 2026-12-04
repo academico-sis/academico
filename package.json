@@ -8,10 +8,9 @@
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.3.5",
-        "axios": "^1.21.1",
-        "concurrently": "^10.0.7",
+        "concurrently": "^10.1.0",
         "laravel-vite-plugin": "^3.2.1",
         "tailwindcss": "^4.0.0",
-        "vite": "^8.4.0"
+        "vite": "^8.4.1"
     }
 }

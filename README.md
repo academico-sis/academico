@@ -100,7 +100,7 @@ The first run builds the image and installs the dependencies, which takes a few 
 
 This starts three services:
 - **app** — the FrankenPHP application server on `http://localhost:8080`
-- **assets** — builds the frontend assets, and rebuilds them when you edit `resources/css` or `resources/js`
+- **assets** — builds the frontend assets, and rebuilds them when you edit `resources/css`
 - **mariadb** — a MariaDB 11 database server on port `3306`
 
 On startup, the app container creates `.env` from `.env.example` if it does not exist, installs the Composer dependencies, generates the application key and runs the database migrations.
