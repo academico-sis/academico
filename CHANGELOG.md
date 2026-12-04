@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented in this file.
 
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Versions before 4.0.0 were not tagged: their entries are reconstructed from the git history, and list notable changes only.
 
 ## [Unreleased]
 
@@ -114,3 +114,55 @@ The Filament version: Academico is rewritten with Filament instead of Backpack f
 - Unused code inherited from the Backpack version: events without listeners, traits and model methods.
 - A migration drops unused tables (`lead_types`, `remote_events`, `schedule_presets`, `titles`) and columns (`lms_id` of `courses`, `levels`, `rhythms` and `users`, `courses.sync_to_lms`, `users.api_token`, `users.preferred_course_view`, `students.lead_type_id`, `students.how_did_you_know_us`, `enrollments.invoice_id` and `invoices.company_id`).
 - The `leads.manage` and `student.edit` permissions, which nothing checked. A migration removes them; editing students still requires `enrollments.edit`.
+
+## [3.0.0] - 2019-11-12
+
+The interface is rebuilt on Backpack for Laravel 4 and its CoreUI theme, with Laravel 6. Version 3 then followed Laravel and Backpack upgrades until 2025.
+
+### Added
+
+- **Courses and calendars:** a new courses list, custom course colors in the calendars, course times edited in the course form, remote hours on courses, course cloning, filters by date, and no classes created on the days a teacher is on leave. Teachers can be allowed to view room calendars.
+- **Attendance:** an overview of the attendance status of courses, the attendance ratio of each student, the number of absences in the notification emails, attendance editing from the student page, and attendance statistics.
+- **Grades and certificates:** a course evaluation screen, evaluation presets, a bulk import of skills, certificates that require an approved course, and a customizable signature on certificates.
+- **Students:** a student details page with their attendance, phone numbers and contacts, institutions, profile pictures (optional or mandatory at registration), gender, an age filter, more personal fields, and unsubscribing a student from the enrollment counts.
+- **Invoicing:** invoices and payments stored in the application, prices stored in cents, a configurable currency, invoice series and numbering modes, invoices without enrollments, per-product discounts, administrative fees, price categories, editable invoices, scheduled payments, an "enrollments only" mode that computes the balance of each enrollment, and PDF invoices with comments.
+- **Reports:** HR reports for a custom period with remote hours, statistics per level and rhythm, by year, and by gender, reports generated asynchronously and cached, a custom order and the archiving of periods, and reports for users who have the permissions without being administrators.
+- **Users and settings:** an interface translated into several languages, with a language switcher and a configurable default language, the activity log of the main models, login with a username, a demo login page and a viewer role.
+- **Integrations:** a synchronization with an LMS (Apolearn) and the export of an enrollment sheet. Several integrations were developed for specific institutions, and the Filament version removes them.
+- Continuous integration, a test suite, Laravel Sail and Laravel Pint.
+
+### Changed
+
+- Upgraded to Laravel 7 and Backpack 4.1 (2020), Laravel 8 (2020), PHP 8.0 (2021), Laravel 9 and Backpack 5 (2022), and Laravel 10 (2024).
+- Users, students and teachers share the same ID.
+- The accounting and mailing integrations are moved behind drivers, so that institutions can use other systems.
+- Soft deletes are dropped where they were not needed, so that foreign key constraints protect the data.
+
+### Removed
+
+- Client-specific features and fields, which were taken out of the main branch (2020).
+- The Moodle login.
+- The leads feature, disabled in 2022.
+
+## [2.0.0] - 2019-02-08
+
+Academico is rewritten with Laravel 5.7 and Backpack for Laravel 3. This is the first version in this repository.
+
+### Added
+
+- Periods, courses (with child courses), rooms, teachers, students and enrollments, with enrollment from the course and attendance pages.
+- Room and teacher calendars, and classes (events) that follow the course schedule.
+- Attendance with justifications and attendance policies, absence notifications, and attendance reminders to teachers. Courses or classes can be exempted from attendance.
+- Results, skills evaluation and the export of the syllabus.
+- Comments on students and enrollments, some of which call for an action.
+- Teacher leaves, which remove their classes, and an HR dashboard.
+- Leads and their statuses.
+- External courses with their partner institutions and hourly prices.
+- A cart to bill enrollments and fees, with payments, and invoices sent to an external accounting system.
+- Reports, statistics and exports.
+- A new student registration form (2019).
+- A synchronization of students with a mailing list (MailerLite), a Moodle login and an API.
+
+## [1.0.0] - 2016
+
+The first version of Academico, built with CodeIgniter. It is not part of this repository.
