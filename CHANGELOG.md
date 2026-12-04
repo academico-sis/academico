@@ -98,6 +98,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Partnership contracts: their start and end dates, tacit renewal, the expiry alerts and their setting, and the Partnerships report. Partners remain as the institutions of external courses, with the day their monthly report is sent. A migration drops the `started_on`, `expired_on`, `auto_renewal` and `last_alert_sent_at` columns of the `partners` table.
 - The bulk invoice download (a zip archive sent by email), which nothing triggered.
 - The unused `maatwebsite/excel` and `laravel/sail` packages.
+- The Members module: its page, its setting in the Modules section of the settings, and the `members` table, which a migration drops with the members it holds. Export them first if you need to keep them.
 - Unused code inherited from the Backpack version: events without listeners, traits and model methods.
 - A migration drops unused tables (`lead_types`, `remote_events`, `schedule_presets`, `titles`) and columns (`lms_id` of `courses`, `levels`, `rhythms` and `users`, `courses.sync_to_lms`, `users.api_token`, `users.preferred_course_view`, `students.lead_type_id`, `students.how_did_you_know_us`, `enrollments.invoice_id` and `invoices.company_id`).
 - The `leads.manage` and `student.edit` permissions, which nothing checked. A migration removes them; editing students still requires `enrollments.edit`.
