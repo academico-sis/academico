@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-04
+
 More features inherited from the Backpack version are removed from the core application. The migrations drop the data they held: back up the database before upgrading.
 
 ### Removed
