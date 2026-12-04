@@ -2,8 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Events\ExternalCoursesReportEvent;
-use App\Events\MonthlyReportEvent;
 use App\Mail\PendingAttendanceReminder;
 use App\Models\Course;
 use App\Models\Enrollment;
@@ -15,10 +13,9 @@ use Carbon\Carbon;
 use Illuminate\Console\Scheduling\Event as ScheduledEvent;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Mail;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 class ScheduledTasksTest extends TestCase
@@ -32,31 +29,10 @@ class ScheduledTasksTest extends TestCase
         parent::tearDown();
     }
 
-    /**
-     * @return array<string, array{string, string, class-string}>
-     */
-    public static function settingGatedTasks(): array
-    {
-        return [
-            'external courses report' => ['academico:external-courses-report', 'settings.external_courses_report', ExternalCoursesReportEvent::class],
-            'monthly report' => ['academico:monthly-report', 'settings.monthly_report', MonthlyReportEvent::class],
-        ];
-    }
-
-    /**
-     * @return array<string, array{string, string}>
-     */
-    public static function taskSettings(): array
-    {
-        return array_map(fn (array $task): array => [$task[0], $task[1]], self::settingGatedTasks());
-    }
-
     public function test_tasks_are_started_every_fifteen_minutes_with_their_local_time(): void
     {
         $expected = [
             'academico:check-periods --at=00:00',
-            'academico:monthly-report --day=20 --at=00:00',
-            'academico:external-courses-report --at=03:15',
             'academico:build-report --at=05:15',
             'academico:attendance-reminders --at=08:15',
         ];
@@ -66,82 +42,53 @@ class ScheduledTasksTest extends TestCase
         }
     }
 
-    #[DataProvider('taskSettings')]
-    public function test_task_is_scheduled_when_its_setting_is_off_at_boot(string $command, string $settingKey): void
+    public function test_task_is_scheduled_when_its_setting_is_off_at_boot(): void
     {
-        $this->assertFalse(config($settingKey));
-        $this->assertNotNull($this->scheduledTask($command));
-    }
-
-    #[DataProvider('settingGatedTasks')]
-    public function test_task_does_nothing_when_its_setting_is_off(string $command, string $settingKey, string $eventClass): void
-    {
-        Event::fake([$eventClass]);
-        app(Settings::class)->set([$settingKey => false]);
-
-        $this->artisan($command)->assertSuccessful();
-
-        Event::assertNotDispatched($eventClass);
-    }
-
-    #[DataProvider('settingGatedTasks')]
-    public function test_task_runs_when_its_setting_is_on(string $command, string $settingKey, string $eventClass): void
-    {
-        Event::fake([$eventClass]);
-        app(Settings::class)->set([$settingKey => true]);
-
-        $this->artisan($command)->assertSuccessful();
-
-        Event::assertDispatched($eventClass);
+        $this->assertFalse(config('academico.send_attendance_reminders'));
+        $this->assertNotNull($this->scheduledTask('academico:attendance-reminders'));
     }
 
     public function test_task_runs_at_its_time_in_the_institution_timezone(): void
     {
-        Event::fake([MonthlyReportEvent::class]);
-        app(Settings::class)->set(['settings.monthly_report' => true, 'settings.courses_timezone' => 'Europe/Paris']);
+        app(Settings::class)->set(['settings.courses_timezone' => 'Europe/Paris']);
 
         // 08:15 in Paris (UTC+2 in summer time) is 06:15 UTC.
         Carbon::setTestNow(Carbon::parse('2026-10-20 08:15:00', 'UTC'));
-        $this->artisan('academico:monthly-report --at=08:15')->assertSuccessful();
-        Event::assertNotDispatched(MonthlyReportEvent::class);
+        $this->assertSame(0, $this->runsOf('academico:attendance-reminders --at=08:15'));
 
         Carbon::setTestNow(Carbon::parse('2026-10-20 06:16:30', 'UTC'));
-        $this->artisan('academico:monthly-report --at=08:15')->assertSuccessful();
-        Event::assertDispatchedTimes(MonthlyReportEvent::class, 1);
+        $this->assertSame(1, $this->runsOf('academico:attendance-reminders --at=08:15'));
     }
 
     public function test_monthly_task_runs_on_its_day_in_the_institution_timezone(): void
     {
-        Event::fake([MonthlyReportEvent::class]);
-        app(Settings::class)->set(['settings.monthly_report' => true, 'settings.courses_timezone' => 'Europe/Paris']);
+        app(Settings::class)->set(['settings.courses_timezone' => 'Europe/Paris']);
 
         // Midnight on the 20th in Paris is still the 19th in UTC.
         Carbon::setTestNow(Carbon::parse('2026-10-19 22:00:00', 'UTC'));
-        $this->artisan('academico:monthly-report --day=20 --at=00:00')->assertSuccessful();
-        Event::assertDispatchedTimes(MonthlyReportEvent::class, 1);
+        $this->assertSame(1, $this->runsOf('academico:attendance-reminders --day=20 --at=00:00'));
 
         Carbon::setTestNow(Carbon::parse('2026-10-20 22:00:00', 'UTC'));
-        $this->artisan('academico:monthly-report --day=20 --at=00:00')->assertSuccessful();
-        Event::assertDispatchedTimes(MonthlyReportEvent::class, 1);
+        $this->assertSame(0, $this->runsOf('academico:attendance-reminders --day=20 --at=00:00'));
     }
 
     public function test_task_runs_once_when_clocks_go_back(): void
     {
-        Event::fake([ExternalCoursesReportEvent::class]);
-        app(Settings::class)->set(['settings.external_courses_report' => true, 'settings.courses_timezone' => 'Europe/Paris']);
+        app(Settings::class)->set(['settings.courses_timezone' => 'Europe/Paris']);
 
         // On 25 October 2026, 02:15 comes twice in Paris: at 00:15 and 01:15 UTC.
+        $runs = 0;
         foreach (['2026-10-25 00:15:00', '2026-10-25 01:15:00'] as $utc) {
             Carbon::setTestNow(Carbon::parse($utc, 'UTC'));
-            $this->artisan('academico:external-courses-report --at=02:15')->assertSuccessful();
+            $runs += $this->runsOf('academico:attendance-reminders --at=02:15');
         }
 
-        Event::assertDispatchedTimes(ExternalCoursesReportEvent::class, 1);
+        $this->assertSame(1, $runs);
     }
 
     public function test_time_must_be_a_quarter_of_an_hour(): void
     {
-        $this->artisan('academico:monthly-report --at=08:10')
+        $this->artisan('academico:attendance-reminders --at=08:10')
             ->expectsOutputToContain('--at must be a quarter of an hour')
             ->assertFailed();
     }
@@ -201,6 +148,16 @@ class ScheduledTasksTest extends TestCase
         ]);
 
         return $teacher;
+    }
+
+    /**
+     * How many times the attendance reminders command worked: they are off, and it says so when it is due.
+     */
+    private function runsOf(string $command): int
+    {
+        Artisan::call($command);
+
+        return substr_count(Artisan::output(), 'Attendance reminders are turned off.');
     }
 
     private function scheduledTask(string $command): ?ScheduledEvent

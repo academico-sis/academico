@@ -234,19 +234,6 @@ class StudentResource extends Resource
                                     ->nullable()
                                     ->maxLength(20),
                             ]),
-
-                        Tab::make(__('Invoicing Info'))
-                            ->schema([
-                                TextInput::make('iban')
-                                    ->label(__('IBAN'))
-                                    ->nullable()
-                                    ->maxLength(90),
-                                TextInput::make('bic')
-                                    ->label(__('BIC'))
-                                    ->nullable()
-                                    ->maxLength(30),
-                            ])
-                            ->visible(fn (): bool => (bool) config('settings.collect_student_banking_info')),
                     ]),
             ]);
     }

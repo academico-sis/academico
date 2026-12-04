@@ -32,8 +32,6 @@ class CreateStudent extends CreateRecord
             'city' => $data['city'] ?? null,
             'state' => $data['state'] ?? null,
             'country' => $data['country'] ?? null,
-            'iban' => $data['iban'] ?? null,
-            'bic' => $data['bic'] ?? null,
             'profession_id' => $data['profession_id'] ?? null,
             'institution_id' => $data['institution_id'] ?? null,
         ]);

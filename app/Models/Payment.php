@@ -56,24 +56,6 @@ class Payment extends Model
         return '';
     }
 
-    public function getIbanAttribute(): string
-    {
-        if ($this->invoice && $this->invoice->enrollments()->exists()) {
-            return $this->invoice->enrollments->first()->student->iban ?? '';
-        }
-
-        return '';
-    }
-
-    public function getBicAttribute(): string
-    {
-        if ($this->invoice && $this->invoice->enrollments()->exists()) {
-            return $this->invoice->enrollments->first()->student->bic ?? '';
-        }
-
-        return '';
-    }
-
     public function getDateForHumansAttribute()
     {
         if ($this->date) {

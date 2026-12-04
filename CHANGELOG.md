@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+More features inherited from the Backpack version are removed from the core application. The migrations drop the data they held: back up the database before upgrading.
+
+### Removed
+
+- The monthly report, which emailed the hours of each teacher on the 20th of the month, and the external courses report, which emailed a billing summary of each partner's classes on a day of the month, with their settings, the report day of partners and the `academico:monthly-report` and `academico:external-courses-report` commands. A migration drops `partners.send_report_on` and removes their settings.
+- The banking information of students (IBAN and BIC) and the "Collect student banking information" setting. A migration drops the `iban` and `bic` columns of the `students` table.
+
 ## [4.0.0] - 2026-12-04
 
 The Filament version: Academico is rewritten with Filament instead of Backpack for Laravel. It starts from the database structure of the Backpack versions, but features that were developed for specific institutions, or that nothing used anymore, are removed from the core application, with the tables and columns that held their data (see Removed). Back up the database and files, and read the "Upgrading from a Backpack version" section of the README, before running the migrations on a Backpack install.
