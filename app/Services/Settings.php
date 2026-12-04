@@ -49,7 +49,6 @@ class Settings
         'settings.attendance_reports_enabled',
         'settings.teachers_can_view_calendars',
         'settings.collect_student_banking_info',
-        'settings.members_enabled',
         'registration.picture.enabled',
         'registration.picture.mandatory',
         'registration.terms_url',

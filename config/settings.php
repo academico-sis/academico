@@ -16,5 +16,4 @@ return [
     'attendance_reports_enabled' => false,
     'teachers_can_view_calendars' => false,
     'collect_student_banking_info' => false,
-    'members_enabled' => false,
 ];
