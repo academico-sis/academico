@@ -235,18 +235,6 @@ class GeneralSettings extends Page
                     ->schema([
                         Toggle::make('academico.send_attendance_reminders')
                             ->label(__('Remind teachers by email of their classes without attendance')),
-                        Toggle::make('settings.monthly_report')
-                            ->label(__('Send a monthly report')),
-                        TextInput::make('settings.reports_email')
-                            ->label(__('Monthly report recipients'))
-                            ->helperText(__('Separate several addresses with commas.'))
-                            ->maxLength(255),
-                        Toggle::make('settings.external_courses_report')
-                            ->label(__('Send a report about external courses')),
-                        TextInput::make('settings.secretary_email')
-                            ->label(__('External courses report recipient'))
-                            ->email()
-                            ->maxLength(255),
                     ]),
             ]);
     }
@@ -260,8 +248,6 @@ class GeneralSettings extends Page
                     ->schema([
                         Toggle::make('settings.external_courses_enabled')
                             ->label(__('External courses and partners')),
-                        Toggle::make('settings.collect_student_banking_info')
-                            ->label(__('Collect student banking information')),
                     ]),
                 Section::make(__('Teachers'))
                     ->schema([

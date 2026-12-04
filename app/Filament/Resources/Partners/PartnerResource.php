@@ -63,11 +63,6 @@ class PartnerResource extends Resource
                     ->minLength(1)
                     ->maxLength(255)
                     ->unique(ignoreRecord: true),
-                TextInput::make('send_report_on')
-                    ->label(__('Send report on ... of the month'))
-                    ->numeric()
-                    ->minValue(1)
-                    ->maxValue(28),
             ]);
     }
 
@@ -80,10 +75,6 @@ class PartnerResource extends Resource
                     ->wrap()
                     ->searchable()
                     ->sortable(),
-                TextColumn::make('send_report_on')
-                    ->label(__('Report Day'))
-                    ->numeric()
-                    ->visibleFrom('md'),
             ])
             ->recordActions([
                 EditAction::make(),

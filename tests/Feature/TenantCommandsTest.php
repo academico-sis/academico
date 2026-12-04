@@ -2,7 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Events\MonthlyReportEvent;
 use App\Models\Period;
 use App\Models\Tenant;
 use App\Models\User;
@@ -10,6 +9,7 @@ use App\Providers\TenancyServiceProvider;
 use Carbon\Carbon;
 use Filament\Auth\Notifications\ResetPassword;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\File;
@@ -38,6 +38,18 @@ class TenantCommandsTest extends TestCase
             '--admin-firstname' => 'Jane',
             '--admin-lastname' => 'Doe',
         ];
+    }
+
+    /**
+     * How many tenants the attendance reminders command worked for: they are off, and it says so for each one.
+     *
+     * @param  array<string, mixed>  $options
+     */
+    private function attendanceReminderRuns(array $options = []): int
+    {
+        Artisan::call('academico:attendance-reminders', $options);
+
+        return substr_count(Artisan::output(), 'Attendance reminders are turned off.');
     }
 
     public function test_institutions_cannot_be_created_in_a_single_tenant_install(): void
@@ -160,17 +172,13 @@ class TenantCommandsTest extends TestCase
 
     public function test_scheduled_commands_run_for_each_tenant(): void
     {
-        Event::fake([MonthlyReportEvent::class]);
         $this->useSeveralTenants();
-        $this->tenantWithSettings('first', ['settings.monthly_report' => true]);
-        $this->tenantWithSettings('second', ['settings.monthly_report' => true]);
+        $this->tenantWithSettings('first');
+        $this->tenantWithSettings('second');
         $this->tenantWithSettings('third');
 
-        $this->artisan('academico:monthly-report')->assertSuccessful();
-        Event::assertDispatchedTimes(MonthlyReportEvent::class, 2);
-
-        $this->artisan('academico:monthly-report', ['--tenant' => ['second']])->assertSuccessful();
-        Event::assertDispatchedTimes(MonthlyReportEvent::class, 3);
+        $this->assertSame(3, $this->attendanceReminderRuns());
+        $this->assertSame(1, $this->attendanceReminderRuns(['--tenant' => ['second']]));
     }
 
     public function test_tenants_are_not_found_by_an_id_at_the_start_of_their_name(): void
@@ -182,18 +190,15 @@ class TenantCommandsTest extends TestCase
 
     public function test_slow_tenants_do_not_push_the_next_ones_past_their_time(): void
     {
-        Event::fake([MonthlyReportEvent::class]);
         $this->useSeveralTenants();
-        $this->tenantWithSettings('first', ['settings.monthly_report' => true]);
-        $this->tenantWithSettings('second', ['settings.monthly_report' => true]);
+        $this->tenantWithSettings('first');
+        $this->tenantWithSettings('second');
 
         // Each tenant takes 20 minutes
         Carbon::setTestNow(Carbon::parse('2026-10-20 08:15:00', 'UTC'));
         Event::listen(MadeTenantCurrentEvent::class, fn () => Carbon::setTestNow(now()->addMinutes(20)));
 
-        $this->artisan('academico:monthly-report', ['--at' => '08:15'])->assertSuccessful();
-
-        Event::assertDispatchedTimes(MonthlyReportEvent::class, 2);
+        $this->assertSame(2, $this->attendanceReminderRuns(['--at' => '08:15']));
     }
 
     public function test_a_failure_for_one_tenant_does_not_stop_the_others(): void

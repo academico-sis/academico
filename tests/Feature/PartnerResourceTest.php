@@ -33,21 +33,21 @@ class PartnerResourceTest extends TestCase
         $this->actingAs(User::factory()->create()->assignRole('secretary'));
     }
 
-    public function test_partners_are_listed_with_their_report_day(): void
+    public function test_partners_are_listed(): void
     {
-        $partner = Partner::factory()->create(['name' => 'City Business School', 'send_report_on' => 12]);
+        $partner = Partner::factory()->create(['name' => 'City Business School']);
 
         Livewire::test(ManagePartners::class)
             ->assertCanSeeTableRecords([$partner])
             ->assertSee('City Business School');
     }
 
-    public function test_partner_is_created_with_a_name_and_a_report_day(): void
+    public function test_partner_is_created_with_a_name(): void
     {
         Livewire::test(ManagePartners::class)
-            ->callAction(TestAction::make(CreateAction::getDefaultName()), ['name' => 'City Business School', 'send_report_on' => 12])
+            ->callAction(TestAction::make(CreateAction::getDefaultName()), ['name' => 'City Business School'])
             ->assertHasNoFormErrors();
 
-        $this->assertDatabaseHas('partners', ['name' => 'City Business School', 'send_report_on' => 12]);
+        $this->assertDatabaseHas('partners', ['name' => 'City Business School']);
     }
 }
