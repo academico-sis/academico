@@ -6,7 +6,22 @@
 Academico is an open-source, Laravel-based school management platform. Its main features include course management, enrolments management, resources scheduling, reports and stats. It is primarily targeted at small and medium-sized institutions who need a simple and affordable solution to manage their school and courses.
 
 # New 2026 version (Filament-based)
-The first versions of this project were built with the awesome Backpack for Laravel framework. However, the application was entirely rewritten with Laravel Filament, which is the only supported version. The Filament version started from the same database structure, but it now evolves independently: it is no longer a drop-in replacement for the Backpack version, and moving an existing Backpack installation to it would need a dedicated migration.
+The first versions of this project were built with the awesome Backpack for Laravel framework. However, the application was entirely rewritten with Laravel Filament: version 4.0.0 is the first Filament release, and the Filament version is the only supported one.
+
+## Upgrading from a Backpack version
+
+The Filament version keeps the database structure of the Backpack versions: courses, students, enrollments, attendance, grades and invoices are stored in the same tables, and the migrations upgrade an existing database in place. It is not a drop-in replacement, though. Some features of the Backpack versions are deprecated and removed from the Filament version, together with the tables, columns and settings that held their data:
+
+- Features that were developed for specific institutions, such as their accounting and mailing integrations, enrollment sheets and certificate templates, are no longer part of the core application.
+- Features that nothing used anymore, or that the Filament version handles differently, are removed with their data.
+
+The **Removed** sections of the [changelog](CHANGELOG.md) list them, release by release, with the columns and tables that the migrations drop. Their data is deleted for good when the migrations run.
+
+Proceed with caution when moving an old (pre-2026) Backpack install to the Filament version:
+
+1. Back up the database and the uploaded files.
+2. Read the Removed and Changed sections of the changelog, and export the data you still need from the columns and tables that are dropped.
+3. Run the migrations on a copy of the database first (`php artisan academico:migrate`), and check the result in the application before upgrading the real install. Some migrations stop with an explanation when the data needs a decision first, for example when several users share an email address (see `php artisan academico:deduplicate-emails`).
 
 # Disclaimer
 This software is provided "as-is", without any warranties. Please use with caution, and report bugs if you encounter them. Contributions are welcome to make Academico a better, more usable software.

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [4.0.0] - 2026-12-04
+
+The Filament version: Academico is rewritten with Filament instead of Backpack for Laravel. It starts from the database structure of the Backpack versions, but features that were developed for specific institutions, or that nothing used anymore, are removed from the core application, with the tables and columns that held their data (see Removed). Back up the database and files, and read the "Upgrading from a Backpack version" section of the README, before running the migrations on a Backpack install.
+
 ### Added
 
 - Development Docker image and entrypoint: `docker compose up` now installs PHP and Node dependencies, creates `.env`, generates the application key and runs the migrations. Nothing but Docker is needed on the host.
