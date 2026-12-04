@@ -246,8 +246,6 @@ class GeneralSettings extends Page
             ->schema([
                 Section::make(__('Modules'))
                     ->schema([
-                        Toggle::make('settings.members_enabled')
-                            ->label(__('Members')),
                         Toggle::make('settings.external_courses_enabled')
                             ->label(__('External courses and partners')),
                     ]),

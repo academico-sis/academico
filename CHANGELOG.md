@@ -14,6 +14,7 @@ More features inherited from the Backpack version are removed from the core appl
 
 - The monthly report, which emailed the hours of each teacher on the 20th of the month, and the external courses report, which emailed a billing summary of each partner's classes on a day of the month, with their settings, the report day of partners and the `academico:monthly-report` and `academico:external-courses-report` commands. A migration drops `partners.send_report_on` and removes their settings.
 - The banking information of students (IBAN and BIC) and the "Collect student banking information" setting. A migration drops the `iban` and `bic` columns of the `students` table.
+- The Members module: its page, its setting in the Modules section of the settings, and the `members` table, which a migration drops with the members it holds. Export them first if you need to keep them.
 
 ## [4.0.0] - 2026-12-04
 

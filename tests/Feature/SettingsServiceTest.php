@@ -154,12 +154,12 @@ class SettingsServiceTest extends TestCase
 
     public function test_forget_puts_back_the_config_defaults(): void
     {
-        app(Settings::class)->set(['academico.currency_symbol' => '$', 'settings.members_enabled' => true]);
+        app(Settings::class)->set(['academico.currency_symbol' => '$', 'settings.teachers_can_view_calendars' => true]);
 
         app(Settings::class)->forget();
 
         $this->assertSame('€', config('academico.currency_symbol'));
-        $this->assertFalse(config('settings.members_enabled'));
+        $this->assertFalse(config('settings.teachers_can_view_calendars'));
     }
 
     public function test_reload_keeps_the_defaults_without_settings_table(): void

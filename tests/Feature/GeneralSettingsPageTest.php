@@ -68,7 +68,7 @@ class GeneralSettingsPageTest extends TestCase
                 'academico.currency_symbol' => '$',
                 'academico.currency_position' => 'before',
                 'settings.courses_timezone' => 'America/Bogota',
-                'settings.members_enabled' => true,
+                'settings.external_courses_enabled' => true,
                 'registration.picture.mandatory' => true,
                 'invoicing.invoice_numbering' => 'manual',
                 'invoicing.invoice_footer' => 'Thank you',
@@ -82,7 +82,7 @@ class GeneralSettingsPageTest extends TestCase
         $this->assertSame('$', config('academico.currency_symbol'));
         $this->assertSame('before', config('academico.currency_position'));
         $this->assertSame('America/Bogota', config('settings.courses_timezone'));
-        $this->assertTrue(config('settings.members_enabled'));
+        $this->assertTrue(config('settings.external_courses_enabled'));
         $this->assertTrue(config('registration.picture.mandatory'));
         $this->assertSame('manual', config('invoicing.invoice_numbering'));
         $this->assertSame('Thank you', config('invoicing.invoice_footer'));

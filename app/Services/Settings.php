@@ -44,7 +44,6 @@ class Settings
         'settings.teachers_can_edit_result',
         'settings.attendance_reports_enabled',
         'settings.teachers_can_view_calendars',
-        'settings.members_enabled',
         'registration.picture.enabled',
         'registration.picture.mandatory',
         'registration.terms_url',
