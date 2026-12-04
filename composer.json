@@ -10,7 +10,6 @@
         "filament/spatie-laravel-media-library-plugin": "^5.2",
         "laravel/framework": "^13.37",
         "laravel/tinker": "^3.0.2",
-        "laraveldaily/laravel-invoices": "^4.1",
         "mpdf/mpdf": "^8.2",
         "sentry/sentry-laravel": "^4.21",
         "spatie/laravel-activitylog": "^5.1.1",
