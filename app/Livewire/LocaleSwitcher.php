@@ -17,7 +17,7 @@ class LocaleSwitcher extends Component
 
     public function switchLocale(string $locale): void
     {
-        $allowed = config('app.translatable_locales', ['en', 'es', 'fr']);
+        $allowed = config('app.locales');
 
         if (! in_array($locale, $allowed)) {
             return;
@@ -41,7 +41,7 @@ class LocaleSwitcher extends Component
     public function render(): View
     {
         return view('livewire.locale-switcher', [
-            'locales' => config('app.translatable_locales', ['en', 'es', 'fr']),
+            'locales' => config('app.locales'),
         ]);
     }
 }

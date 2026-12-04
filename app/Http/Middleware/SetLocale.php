@@ -25,16 +25,24 @@ class SetLocale
 
     private function resolveLocale(Request $request): string
     {
-        if (auth()->check() && auth()->user()->locale) {
-            return auth()->user()->locale;
+        $locales = config('app.locales');
+
+        $userLocale = auth()->user()?->locale;
+
+        if (in_array($userLocale, $locales, true)) {
+            return $userLocale;
         }
 
-        if ($request->session()->has('locale')) {
-            return $request->session()->get('locale');
+        $sessionLocale = $request->session()->get('locale');
+
+        if (in_array($sessionLocale, $locales, true)) {
+            return $sessionLocale;
         }
 
         // The first locale is used when the browser asks for none of them.
-        $locales = array_values(array_unique([config('academico.locale'), ...config('app.translatable_locales')]));
+        if (in_array(config('academico.locale'), $locales, true)) {
+            $locales = array_values(array_unique([config('academico.locale'), ...$locales]));
+        }
 
         return $request->getPreferredLanguage($locales);
     }

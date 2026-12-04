@@ -1,5 +1,7 @@
 <?php
 
+$translatableLocales = ['en', 'es', 'fr', 'pt'];
+
 return [
 
     /*
@@ -84,7 +86,16 @@ return [
 
     'faker_locale' => env('APP_FAKER_LOCALE', 'en_US'),
 
-    'translatable_locales' => ['en', 'es', 'fr', 'pt'],
+    'translatable_locales' => $translatableLocales,
+
+    /*
+     * The languages users can choose, a comma-separated subset of translatable_locales (for example "en,fr").
+     * Empty, or naming none of them, means all of them.
+     */
+    'locales' => array_values(array_unique(array_intersect(
+        array_map(trim(...), explode(',', (string) env('APP_LOCALES'))),
+        $translatableLocales,
+    ))) ?: $translatableLocales,
 
     /*
     |--------------------------------------------------------------------------

@@ -16,7 +16,7 @@ class LocaleSwitcherTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        config()->set('app.translatable_locales', ['en', 'es', 'fr', 'pt']);
+        config()->set('app.locales', ['en', 'es', 'fr', 'pt']);
     }
 
     public function test_mount_sets_current_locale(): void
@@ -54,6 +54,33 @@ class LocaleSwitcherTest extends TestCase
 
         // The locale should not have changed
         $component->assertSet('currentLocale', App::getLocale());
+    }
+
+    public function test_switch_locale_rejects_a_language_that_is_not_offered(): void
+    {
+        config()->set('app.locales', ['en', 'fr']);
+
+        Livewire::test(LocaleSwitcher::class)
+            ->call('switchLocale', 'es');
+
+        $this->assertNull(session('locale'));
+    }
+
+    public function test_only_the_offered_languages_are_shown(): void
+    {
+        config()->set('app.locales', ['en', 'fr']);
+
+        Livewire::test(LocaleSwitcher::class)
+            ->assertSeeHtml("switchLocale('fr')")
+            ->assertDontSeeHtml("switchLocale('es')");
+    }
+
+    public function test_nothing_is_shown_with_a_single_language(): void
+    {
+        config()->set('app.locales', ['fr']);
+
+        Livewire::test(LocaleSwitcher::class)
+            ->assertDontSeeHtml('switchLocale');
     }
 
     public function test_switch_locale_updates_app_locale(): void

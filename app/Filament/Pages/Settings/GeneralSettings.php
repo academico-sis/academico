@@ -183,7 +183,7 @@ class GeneralSettings extends Page
                 Select::make('academico.locale')
                     ->label(__('Default language'))
                     ->helperText(__('Used for visitors and for emails. Each user can choose their own language.'))
-                    ->options(collect(config('app.translatable_locales'))
+                    ->options(collect(config('app.locales'))
                         ->mapWithKeys(fn (string $locale): array => [$locale => ucfirst(Locale::getDisplayLanguage($locale, $locale))])
                         ->all())
                     ->required(),
