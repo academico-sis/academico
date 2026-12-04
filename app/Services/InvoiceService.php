@@ -2,111 +2,93 @@
 
 namespace App\Services;
 
+use App\Models\Comment;
 use App\Models\Enrollment;
 use App\Models\Invoice;
-use Illuminate\Support\Facades\Storage;
+use App\Models\InvoiceDetail;
+use Illuminate\Support\Number;
 use Illuminate\Support\Traits\Localizable;
-use LaravelDaily\Invoices\Classes\Buyer;
-use LaravelDaily\Invoices\Classes\InvoiceItem;
-use LaravelDaily\Invoices\Classes\Party;
-use LaravelDaily\Invoices\Invoice as LaravelDailyInvoice;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+/**
+ * Invoices as PDF files, in the institution's language.
+ */
 class InvoiceService
 {
     use Localizable;
 
-    /**
-     * The invoice as a PDF file, in the institution's language.
-     */
+    public function __construct(private PdfRenderer $pdfRenderer) {}
+
     public function download(Invoice $invoice): StreamedResponse
     {
-        $pdf = $this->withLocale(config('academico.locale'), fn (): string => $this->make($invoice)->stream()->getContent());
+        $pdf = $this->withLocale(config('academico.locale'), fn (): string => $this->pdfRenderer->render('pdf.invoice', [
+            ...$this->pdfRenderer->header(),
+            'number' => $this->number($invoice),
+            'date' => $invoice->date?->format('d/m/Y'),
+            'seller' => [
+                'name' => config('academico.company_name'),
+                'details' => array_filter([
+                    __('Address') => config('academico.company_address'),
+                    __('Tax ID') => config('academico.company_id'),
+                    __('Phone') => config('academico.company_phone'),
+                ]),
+            ],
+            'buyer' => [
+                'name' => $invoice->client_name,
+                'details' => array_filter([
+                    __('Address') => $invoice->client_address,
+                    __('ID Number') => $invoice->client_idnumber,
+                    __('Email') => $invoice->client_email,
+                ]),
+            ],
+            'items' => $invoice->invoiceDetails->map(fn (InvoiceDetail $detail): array => [
+                'title' => $detail->product_name,
+                'description' => $this->description($detail),
+                'quantity' => Number::format((float) $detail->quantity, maxPrecision: 2, locale: app()->getLocale()),
+                'price' => $this->formatAmount($detail->price),
+                'total' => $this->formatAmount($detail->quantity * $detail->price),
+            ])->values()->all(),
+            'total' => $this->formatAmount($invoice->totalPrice()),
+            'notes' => array_values(array_filter([
+                $invoice->invoiceType?->notes,
+                ...$invoice->comments->map(fn (Comment $comment): ?string => $comment->body),
+            ])),
+            'footer' => config('invoicing.invoice_footer'),
+        ]));
 
-        return response()->streamDownload(function () use ($pdf): void {
-            echo $pdf;
-        }, 'invoice-'.($invoice->invoice_reference ?? $invoice->id).'.pdf', ['Content-Type' => 'application/pdf']);
+        return $this->pdfRenderer->download($pdf, 'invoice-'.$this->number($invoice).'.pdf');
     }
 
     /**
-     * The invoice document, in the current language.
+     * The reference shown in the panel, or the id of an invoice that has none.
      */
-    public function make(Invoice $invoice): LaravelDailyInvoice
+    private function number(Invoice $invoice): string
     {
-        $customer = new Buyer([
-            'name' => $invoice->client_name,
-            'address' => $invoice->client_address,
-            'vat' => $invoice->client_idnumber,
-            'custom_fields' => array_filter([
-                __('Email') => $invoice->client_email,
-            ]),
-        ]);
+        return (string) ($invoice->invoice_reference ?? $invoice->id);
+    }
 
-        $seller = new Party([
-            'name' => config('academico.company_name'),
-            'address' => config('academico.company_address'),
-            'vat' => config('academico.company_id'),
-            'phone' => config('academico.company_phone'),
-        ]);
+    /**
+     * The course details of an enrollment line, and the comment of the line.
+     *
+     * @return list<string>
+     */
+    private function description(InvoiceDetail $detail): array
+    {
+        $course = $detail->product instanceof Enrollment ? $detail->product->course : null;
 
-        $notes = [$invoice->invoiceType->notes];
+        return array_values(array_filter([
+            $course?->name ? __('Course').': '.$course->name : null,
+            $course?->period?->name ? __('Period').': '.$course->period->name : null,
+            $course?->level?->name ? __('Level').': '.$course->level->name : null,
+            $detail->comment,
+        ]));
+    }
 
-        foreach ($invoice->comments as $comment) {
-            $notes[] = $comment->body;
-        }
+    private function formatAmount(int|float|string|null $amount): string
+    {
+        $value = Number::format((float) $amount, precision: 2, locale: app()->getLocale());
+        $symbol = config('academico.currency_symbol');
 
-        $notes = implode('<br><br>', $notes);
-
-        $currencyFormat = config('academico.currency_position') === 'before' ? '{SYMBOL}{VALUE}' : '{VALUE}{SYMBOL}';
-        $generatedInvoice = LaravelDailyInvoice::make()
-            ->seller($seller)
-            ->buyer($customer)
-            ->series($invoice->invoice_series)
-            ->sequence($invoice->invoice_number ?? $invoice->id)
-            ->dateFormat('d/m/Y')
-            ->date($invoice->date);
-
-        $generatedInvoice
-            ->currencySymbol(config('academico.currency_symbol'))
-            ->currencyCode(config('academico.currency_code'))
-            ->currencyFormat($currencyFormat)
-            ->notes($notes ?? '');
-
-        $logo = config('academico.logo');
-
-        if ($logo && Storage::disk('public')->exists($logo)) {
-            $generatedInvoice->logo(Storage::disk('public')->path($logo));
-        }
-
-        foreach ($invoice->invoiceDetails as $product) {
-            $item = (new InvoiceItem)->title($product->product_name)->pricePerUnit($product->price)->quantity($product->quantity);
-
-            $description = null;
-
-            if ($product->product instanceof Enrollment) {
-                if ($product->product->course->name) {
-                    $description .= __('Course').': '.$product->product->course->name;
-                    $description .= '<br>'.__('Period').': '.$product->product->course->period->name;
-                }
-
-                if ($product->product->course?->level?->name) {
-                    $description .= '<br>'.__('Level').': '.$product->product->course->level->name;
-                }
-            }
-
-            if ($product->comment) {
-                $description .= '<br><br>'.$product->comment;
-            }
-
-            if ($description) {
-                $item->description($description);
-            }
-
-            $generatedInvoice->addItem($item);
-        }
-
-        $generatedInvoice->footer = config('invoicing.invoice_footer') ?? '';
-
-        return $generatedInvoice;
+        return config('academico.currency_position') === 'before' ? $symbol.' '.$value : $value.' '.$symbol;
     }
 }

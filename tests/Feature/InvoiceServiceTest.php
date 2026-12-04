@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Filament\Resources\Invoices\Pages\ListInvoices;
 use App\Filament\Resources\Invoices\Pages\ViewInvoice;
+use App\Models\Comment;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Invoice;
@@ -15,6 +16,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
+use Illuminate\Testing\TestResponse;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -23,22 +25,70 @@ class InvoiceServiceTest extends TestCase
 {
     use RefreshDatabase;
 
+    /**
+     * Data passed to the invoice view.
+     *
+     * @var array<string, mixed>
+     */
+    private array $viewData = [];
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        View::composer('pdf.invoice', function (\Illuminate\View\View $view): void {
+            $this->viewData = $view->getData();
+        });
+    }
+
+    public function test_download_is_a_pdf_named_after_the_invoice_reference(): void
+    {
+        $invoice = $this->createInvoice();
+
+        $response = app(InvoiceService::class)->download($invoice);
+
+        $this->assertSame('application/pdf', $response->headers->get('Content-Type'));
+        $this->assertStringContainsString('invoice-'.$invoice->invoice_reference.'.pdf', $response->headers->get('Content-Disposition'));
+        $this->assertStringStartsWith('%PDF', TestResponse::fromBaseResponse($response)->streamedContent());
+    }
+
+    public function test_number_is_the_reference_shown_in_the_panel(): void
+    {
+        $invoice = $this->createInvoice([
+            'invoice_type_id' => InvoiceType::factory()->create(['name' => 'FA'])->id,
+            'invoice_number' => 42,
+            'receipt_number' => 'R-2026-7',
+            'created_at' => '2026-03-01',
+        ]);
+
+        app(InvoiceService::class)->download($invoice);
+
+        $this->assertSame('FA26-42', $this->viewData['number']);
+        $this->assertSame($invoice->date->format('d/m/Y'), $this->viewData['date']);
+
+        config(['invoicing.invoice_numbering' => 'manual']);
+
+        $response = app(InvoiceService::class)->download($invoice);
+
+        $this->assertSame('R-2026-7', $this->viewData['number']);
+        $this->assertStringContainsString('invoice-R-2026-7.pdf', $response->headers->get('Content-Disposition'));
+    }
+
     public function test_seller_is_built_from_institution_config(): void
     {
         config([
             'academico.company_name' => 'Example School',
             'academico.company_address' => '1 Main Street',
             'academico.company_id' => 'TAX-123',
-            'academico.company_phone' => '+1 555 0100',
+            'academico.company_phone' => null,
         ]);
 
-        $generated = app(InvoiceService::class)->make($this->createInvoice());
+        app(InvoiceService::class)->download($this->createInvoice());
 
-        $this->assertSame('Example School', $generated->seller->name);
-        $this->assertSame('1 Main Street', $generated->seller->address);
-        $this->assertSame('TAX-123', $generated->seller->vat);
-        $this->assertSame('+1 555 0100', $generated->seller->phone);
-        $this->assertSame([], $generated->seller->custom_fields);
+        $this->assertSame([
+            'name' => 'Example School',
+            'details' => ['Address' => '1 Main Street', 'Tax ID' => 'TAX-123'],
+        ], $this->viewData['seller']);
     }
 
     public function test_buyer_is_built_from_invoice_client_data(): void
@@ -47,61 +97,104 @@ class InvoiceServiceTest extends TestCase
             'client_name' => 'Jane Doe',
             'client_idnumber' => 'ID-42',
             'client_address' => '2 High Street',
-            'client_email' => 'jane@example.com',
+            'client_email' => null,
         ]);
 
-        $generated = app(InvoiceService::class)->make($invoice);
+        app(InvoiceService::class)->download($invoice);
 
-        $this->assertSame('Jane Doe', $generated->buyer->name);
-        $this->assertSame('ID-42', $generated->buyer->vat);
-        $this->assertSame('2 High Street', $generated->buyer->address);
-        $this->assertSame([__('Email') => 'jane@example.com'], $generated->buyer->custom_fields);
+        $this->assertSame([
+            'name' => 'Jane Doe',
+            'details' => ['Address' => '2 High Street', 'ID Number' => 'ID-42'],
+        ], $this->viewData['buyer']);
     }
 
-    public function test_buyer_email_is_omitted_when_empty(): void
+    public function test_lines_and_total_are_formatted_with_the_currency(): void
     {
-        $generated = app(InvoiceService::class)->make($this->createInvoice(['client_email' => null]));
+        config(['academico.currency_symbol' => '€', 'academico.currency_position' => 'after']);
+        $invoice = $this->createInvoice();
+        $this->addLine($invoice, ['product_name' => 'Books', 'price' => 12.5, 'quantity' => 2]);
+        $this->addLine($invoice, ['product_name' => 'Fee', 'price' => 1000, 'quantity' => 1]);
 
-        $this->assertSame([], $generated->buyer->custom_fields);
-    }
+        app(InvoiceService::class)->download($invoice);
 
-    public function test_enrollment_line_description_is_translated(): void
-    {
-        app()->setLocale('fr');
+        $this->assertSame(
+            [['Books', '2', '12.50 €', '25.00 €'], ['Fee', '1', '1,000.00 €', '1,000.00 €']],
+            array_map(fn (array $item): array => [$item['title'], $item['quantity'], $item['price'], $item['total']], $this->viewData['items']),
+        );
+        $this->assertSame('1,025.00 €', $this->viewData['total']);
 
-        $course = Course::factory()->create(['name' => 'B1 Morning']);
-        $invoice = $this->createInvoiceForCourse($course);
+        config(['academico.currency_symbol' => '$', 'academico.currency_position' => 'before']);
 
-        $description = app(InvoiceService::class)->make($invoice)->items->first()->description;
+        app(InvoiceService::class)->download($invoice);
 
-        $this->assertStringContainsString('Cours: B1 Morning', $description);
-        $this->assertStringContainsString('Période: '.$course->period->name, $description);
-        $this->assertStringContainsString('Niveau: '.$course->level->name, $description);
+        $this->assertSame('$ 1,025.00', $this->viewData['total']);
     }
 
     public function test_download_is_in_the_institution_language(): void
     {
         config(['academico.locale' => 'fr']);
         app()->setLocale('en');
-        $invoice = $this->createInvoiceForCourse(Course::factory()->create(['name' => 'B1 Morning']));
+        $course = Course::factory()->create(['name' => 'B1 Morning']);
+        $invoice = $this->createInvoice();
+        $this->addLine($invoice, [
+            'product_name' => $course->name,
+            'product_id' => Enrollment::factory()->create(['course_id' => $course->id])->id,
+            'product_type' => Enrollment::class,
+            'comment' => 'Second semester',
+        ]);
 
-        $rendered = [];
-        View::composer('invoices::templates.*', function ($view) use (&$rendered): void {
-            $rendered = ['locale' => app()->getLocale(), 'description' => $view->getData()['invoice']->items->first()->description];
-        });
+        app(InvoiceService::class)->download($invoice);
 
-        $response = app(InvoiceService::class)->download($invoice);
-
-        $this->assertSame('fr', $rendered['locale']);
-        $this->assertStringContainsString('Cours: B1 Morning', $rendered['description']);
+        $this->assertSame([
+            'Cours: B1 Morning',
+            'Période: '.$course->period->name,
+            'Niveau: '.$course->level->name,
+            'Second semester',
+        ], $this->viewData['items'][0]['description']);
         $this->assertSame('en', app()->getLocale());
-        $this->assertSame('application/pdf', $response->headers->get('Content-Type'));
-        $this->assertStringContainsString('invoice-'.$invoice->invoice_reference.'.pdf', $response->headers->get('Content-Disposition'));
+    }
+
+    public function test_notes_and_footer_are_escaped(): void
+    {
+        config(['invoicing.invoice_footer' => "Thank you\n<b>for your payment</b>"]);
+        $invoice = $this->createInvoice(['invoice_type_id' => InvoiceType::factory()->create(['notes' => 'Paid by <i>transfer</i>'])->id]);
+        Comment::factory()->create(['commentable_id' => $invoice->id, 'commentable_type' => Invoice::class, 'body' => 'Late <script>']);
+
+        app(InvoiceService::class)->download($invoice);
+
+        $this->assertSame(['Paid by <i>transfer</i>', 'Late <script>'], $this->viewData['notes']);
+
+        $html = view('pdf.invoice', $this->viewData)->render();
+        $this->assertStringContainsString('Paid by &lt;i&gt;transfer&lt;/i&gt;', $html);
+        $this->assertStringContainsString('Late &lt;script&gt;', $html);
+        $this->assertStringContainsString('Thank you<br />'."\n".'&lt;b&gt;for your payment&lt;/b&gt;', $html);
+    }
+
+    public function test_logo_comes_from_the_public_disk(): void
+    {
+        Storage::fake('public');
+        $path = UploadedFile::fake()->image('logo.png')->store('settings', 'public');
+        config(['academico.logo' => $path]);
+
+        app(InvoiceService::class)->download($this->createInvoice());
+
+        $this->assertSame(Storage::disk('public')->path($path), $this->viewData['logo']);
+    }
+
+    public function test_missing_logo_file_is_ignored(): void
+    {
+        Storage::fake('public');
+        config(['academico.logo' => 'settings/missing.png']);
+
+        app(InvoiceService::class)->download($this->createInvoice());
+
+        $this->assertNull($this->viewData['logo']);
     }
 
     public function test_invoice_page_downloads_the_pdf(): void
     {
-        $invoice = $this->createInvoiceForCourse(Course::factory()->create());
+        $invoice = $this->createInvoice();
+        $this->addLine($invoice);
         $this->actingAs(User::factory()->create()->assignRole(Role::findOrCreate('admin', 'web')));
 
         Livewire::test(ViewInvoice::class, ['record' => $invoice->id])
@@ -113,51 +206,18 @@ class InvoiceServiceTest extends TestCase
             ->assertFileDownloaded('invoice-'.$invoice->invoice_reference.'.pdf');
     }
 
-    public function test_footer_comes_from_the_settings(): void
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    private function addLine(Invoice $invoice, array $attributes = []): void
     {
-        config(['invoicing.invoice_footer' => 'Thank you for your payment']);
-
-        $generated = app(InvoiceService::class)->make($this->createInvoice());
-
-        $this->assertSame('Thank you for your payment', $generated->footer);
-    }
-
-    public function test_logo_comes_from_the_public_disk(): void
-    {
-        Storage::fake('public');
-        $path = UploadedFile::fake()->image('logo.png')->store('settings', 'public');
-        config(['academico.logo' => $path]);
-
-        $generated = app(InvoiceService::class)->make($this->createInvoice());
-
-        $this->assertSame(Storage::disk('public')->path($path), $generated->logo);
-    }
-
-    public function test_missing_logo_file_is_ignored(): void
-    {
-        Storage::fake('public');
-        config(['academico.logo' => 'settings/missing.png']);
-
-        $generated = app(InvoiceService::class)->make($this->createInvoice());
-
-        $this->assertEmpty($generated->logo);
-    }
-
-    private function createInvoiceForCourse(Course $course): Invoice
-    {
-        $enrollment = Enrollment::factory()->create(['course_id' => $course->id]);
-        $invoice = $this->createInvoice();
-
         InvoiceDetail::create([
             'invoice_id' => $invoice->id,
-            'product_name' => $course->name,
-            'product_id' => $enrollment->id,
-            'product_type' => Enrollment::class,
+            'product_name' => 'Registration fee',
             'price' => 100,
             'quantity' => 1,
+            ...$attributes,
         ]);
-
-        return $invoice;
     }
 
     /**

@@ -13,8 +13,6 @@ use Illuminate\Support\HtmlString;
 use Illuminate\Support\Number;
 use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Localizable;
-use Mpdf\Mpdf;
-use Mpdf\Output\Destination;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -31,11 +29,13 @@ class CertificateService
      */
     public const PLACEHOLDERS = ['{student}', '{course}', '{level}', '{period}', '{hours}', '{result}', '{start_date}', '{end_date}'];
 
+    public function __construct(private PdfRenderer $pdfRenderer) {}
+
     public function certificate(Enrollment $enrollment): StreamedResponse
     {
         return $this->withLocale(config('academico.locale'), fn (): StreamedResponse => $this->download(
-            $this->pdf('pdf.certificate', [
-                ...$this->header(),
+            $this->pdfRenderer->render('pdf.certificate', [
+                ...$this->pdfRenderer->header(),
                 'title' => config('certificates.title') ?: __('Certificate of completion'),
                 'body' => $this->certificateBody($enrollment),
                 'place' => $this->placeAndDate(),
@@ -54,8 +54,8 @@ class CertificateService
         $gradeTypes = $this->gradeTypes($course);
 
         return $this->withLocale(config('academico.locale'), fn (): StreamedResponse => $this->download(
-            $this->pdf('pdf.result', [
-                ...$this->header(),
+            $this->pdfRenderer->render('pdf.result', [
+                ...$this->pdfRenderer->header(),
                 'enrollment' => $enrollment,
                 'course' => $course,
                 'gradeCategories' => $this->gradeCategories($enrollment, $gradeTypes),
@@ -78,8 +78,8 @@ class CertificateService
             ->sortBy('student_name', SORT_NATURAL | SORT_FLAG_CASE);
 
         return $this->withLocale(config('academico.locale'), fn (): StreamedResponse => $this->download(
-            $this->pdf('pdf.course-results', [
-                ...$this->header(),
+            $this->pdfRenderer->render('pdf.course-results', [
+                ...$this->pdfRenderer->header(),
                 'course' => $course,
                 'gradeTypes' => $gradeTypes,
                 'rows' => $enrollments->map(fn (Enrollment $enrollment): array => [
@@ -117,19 +117,6 @@ class CertificateService
         $body = config('certificates.body') ?: __('This certifies that {student} has completed the course {course}, a total of {hours} hours.');
 
         return new HtmlString(nl2br(strtr(e($body), array_map(fn (?string $value): string => '<strong>'.e($value).'</strong>', $values))));
-    }
-
-    /**
-     * @return array{institution: string, logo: ?string}
-     */
-    private function header(): array
-    {
-        $logo = config('academico.logo');
-
-        return [
-            'institution' => config('academico.company_name'),
-            'logo' => $logo && Storage::disk('public')->exists($logo) ? Storage::disk('public')->path($logo) : null,
-        ];
     }
 
     /**
@@ -225,31 +212,8 @@ class CertificateService
         return $path && Storage::disk('local')->exists($path) ? Storage::disk('local')->path($path) : null;
     }
 
-    /**
-     * @param  array<string, mixed>  $data
-     */
-    private function pdf(string $view, array $data, string $orientation): string
-    {
-        $mpdf = new Mpdf([
-            'mode' => 'utf-8',
-            'format' => 'A4',
-            'orientation' => $orientation,
-            'margin_left' => 15,
-            'margin_right' => 15,
-            'margin_top' => 15,
-            'margin_bottom' => 15,
-            'tempDir' => storage_path('framework/cache/mpdf'),
-        ]);
-
-        $mpdf->WriteHTML(view($view, $data)->render());
-
-        return $mpdf->Output('', Destination::STRING_RETURN);
-    }
-
     private function download(string $pdf, string $name): StreamedResponse
     {
-        return response()->streamDownload(function () use ($pdf): void {
-            echo $pdf;
-        }, Str::slug($name).'.pdf', ['Content-Type' => 'application/pdf']);
+        return $this->pdfRenderer->download($pdf, Str::slug($name).'.pdf');
     }
 }

@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Invoices are generated with mPDF, like certificates, instead of the `laraveldaily/laravel-invoices` package, which was GPL-licensed and brought a second PDF engine (dompdf). The invoice footer from the settings is now printed at the bottom of each page with the page numbers, line descriptions are shown on separate lines instead of with literal `<br>` tags, notes and comments keep their line breaks, and amounts use the separators of the institution's language. The invoice number printed on the PDF is now the reference shown in the panel and used in the file name (for example `FA26-7`, or the receipt number with manual numbering) instead of the `FA26.00007` format of the package.
+
+### Removed
+
+- The "amount in words" and "pay until" lines of invoices. The payment deadline was always the invoice date plus 7 days, whatever the institution's terms.
+- `config/invoices.php` and the `lang/vendor/invoices` translations.
+
 ## [4.1.0] - 2026-12-04
 
 More features inherited from the Backpack version are removed from the core application. The migrations drop the data they held: back up the database before upgrading.
