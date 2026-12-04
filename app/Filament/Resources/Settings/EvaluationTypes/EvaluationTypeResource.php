@@ -28,11 +28,13 @@ class EvaluationTypeResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedDocumentCheck;
 
+    protected static ?int $navigationSort = 1;
+
     protected static ?string $cluster = SettingsCluster::class;
 
     public static function getNavigationGroup(): ?string
     {
-        return __('Academic');
+        return __('Evaluation');
     }
 
     public static function getModelLabel(): string

@@ -2,7 +2,15 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Pages\Settings\GeneralSettings;
+use App\Filament\Clusters\Settings\SettingsCluster;
+use App\Filament\Pages\Settings\CertificateSettings;
+use App\Filament\Pages\Settings\FeatureSettings;
+use App\Filament\Pages\Settings\InstitutionSettings;
+use App\Filament\Pages\Settings\InvoicingSettings;
+use App\Filament\Pages\Settings\NotificationSettings;
+use App\Filament\Pages\Settings\RegionalSettings;
+use App\Filament\Pages\Settings\RegistrationSettings;
+use App\Filament\Pages\Settings\SettingsPage;
 use App\Models\Period;
 use App\Models\User;
 use App\Services\Settings;
@@ -10,6 +18,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
@@ -30,16 +39,56 @@ class GeneralSettingsPageTest extends TestCase
         $this->actingAs($admin);
     }
 
-    public function test_admin_can_open_the_page(): void
+    /**
+     * @return array<string, array{class-string<SettingsPage>}>
+     */
+    public static function settingsPages(): array
     {
-        $this->get(GeneralSettings::getUrl())->assertSuccessful();
+        return [
+            'institution' => [InstitutionSettings::class],
+            'regional' => [RegionalSettings::class],
+            'notifications' => [NotificationSettings::class],
+            'features' => [FeatureSettings::class],
+            'registration' => [RegistrationSettings::class],
+            'invoicing' => [InvoicingSettings::class],
+            'certificates' => [CertificateSettings::class],
+        ];
     }
 
-    public function test_other_users_cannot_open_the_page(): void
+    /**
+     * @param  class-string<SettingsPage>  $page
+     */
+    #[DataProvider('settingsPages')]
+    public function test_admin_can_open_the_page(string $page): void
+    {
+        $this->get($page::getUrl())->assertSuccessful();
+    }
+
+    /**
+     * @param  class-string<SettingsPage>  $page
+     */
+    #[DataProvider('settingsPages')]
+    public function test_other_users_cannot_open_the_page(string $page): void
     {
         $this->actingAs(User::factory()->create());
 
-        $this->get(GeneralSettings::getUrl())->assertForbidden();
+        $this->get($page::getUrl())->assertForbidden();
+    }
+
+    public function test_settings_index_lists_the_general_settings_pages(): void
+    {
+        $this->get(SettingsCluster::getUrl())
+            ->assertSuccessful()
+            ->assertSeeInOrder([
+                __('General settings'),
+                InstitutionSettings::getUrl(),
+                RegionalSettings::getUrl(),
+                NotificationSettings::getUrl(),
+                FeatureSettings::getUrl(),
+                RegistrationSettings::getUrl(),
+                InvoicingSettings::getUrl(),
+                CertificateSettings::getUrl(),
+            ], false);
     }
 
     public function test_form_shows_the_current_values(): void
@@ -49,45 +98,60 @@ class GeneralSettingsPageTest extends TestCase
             'invoicing.accounting_enabled' => true,
         ]);
 
-        Livewire::test(GeneralSettings::class)
-            ->assertFormSet([
-                'academico.company_name' => 'Example School',
-                'academico.currency_symbol' => '€',
-                'invoicing.accounting_enabled' => true,
-                'registration.picture.enabled' => true,
-            ]);
+        Livewire::test(InstitutionSettings::class)
+            ->assertFormSet(['academico.company_name' => 'Example School']);
+
+        Livewire::test(InvoicingSettings::class)
+            ->assertFormSet(['invoicing.accounting_enabled' => true]);
+
+        Livewire::test(RegionalSettings::class)
+            ->assertFormSet(['academico.currency_symbol' => '€']);
+
+        Livewire::test(RegistrationSettings::class)
+            ->assertFormSet(['registration.picture.enabled' => true]);
     }
 
     public function test_saving_stores_and_applies_the_settings(): void
     {
         $period = Period::factory()->create();
 
-        Livewire::test(GeneralSettings::class)
+        Livewire::test(RegionalSettings::class)
             ->fillForm([
-                'academico.company_name' => 'Example School',
                 'academico.currency_symbol' => '$',
                 'academico.currency_position' => 'before',
                 'settings.courses_timezone' => 'America/Bogota',
-                'settings.external_courses_enabled' => true,
-                'registration.picture.mandatory' => true,
-                'invoicing.invoice_numbering' => 'manual',
-                'invoicing.invoice_footer' => 'Thank you',
-                'first_period' => $period->id,
             ])
             ->call('save')
             ->assertHasNoFormErrors()
             ->assertNotified(__('Settings saved'));
 
-        $this->assertSame('Example School', config('academico.company_name'));
+        Livewire::test(FeatureSettings::class)
+            ->fillForm([
+                'settings.external_courses_enabled' => true,
+                'first_period' => $period->id,
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
         $this->assertSame('$', config('academico.currency_symbol'));
         $this->assertSame('before', config('academico.currency_position'));
         $this->assertSame('America/Bogota', config('settings.courses_timezone'));
         $this->assertTrue(config('settings.external_courses_enabled'));
-        $this->assertTrue(config('registration.picture.mandatory'));
-        $this->assertSame('manual', config('invoicing.invoice_numbering'));
-        $this->assertSame('Thank you', config('invoicing.invoice_footer'));
         $this->assertSame($period->id, app(Settings::class)->get('first_period'));
-        $this->assertDatabaseHas('settings', ['key' => 'academico.company_name']);
+        $this->assertDatabaseHas('settings', ['key' => 'settings.courses_timezone']);
+    }
+
+    public function test_saving_a_page_only_stores_its_own_settings(): void
+    {
+        Livewire::test(InvoicingSettings::class)
+            ->fillForm(['invoicing.invoice_footer' => 'Thank you'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('Thank you', config('invoicing.invoice_footer'));
+        $this->assertDatabaseHas('settings', ['key' => 'invoicing.invoice_footer']);
+        $this->assertDatabaseMissing('settings', ['key' => 'academico.company_name']);
+        $this->assertDatabaseMissing('settings', ['key' => 'certificates.title']);
     }
 
     public function test_default_language_is_the_institution_language_not_the_user_language(): void
@@ -95,7 +159,7 @@ class GeneralSettingsPageTest extends TestCase
         app(Settings::class)->set(['academico.locale' => 'fr']);
         app()->setLocale('es');
 
-        Livewire::test(GeneralSettings::class)
+        Livewire::test(RegionalSettings::class)
             ->assertFormSet(['academico.locale' => 'fr'])
             ->call('save')
             ->assertHasNoFormErrors();
@@ -106,7 +170,7 @@ class GeneralSettingsPageTest extends TestCase
 
     public function test_certificate_settings_are_saved(): void
     {
-        Livewire::test(GeneralSettings::class)
+        Livewire::test(CertificateSettings::class)
             ->fillForm([
                 'certificates.enabled' => true,
                 'certificates.title' => 'Diploma',
@@ -131,7 +195,7 @@ class GeneralSettingsPageTest extends TestCase
         Storage::fake('local');
         Storage::fake('public');
 
-        Livewire::test(GeneralSettings::class)
+        Livewire::test(CertificateSettings::class)
             ->fillForm([
                 'certificates.signature' => UploadedFile::fake()->image('signature.png'),
                 'certificates.background' => UploadedFile::fake()->image('background.jpg'),
@@ -150,7 +214,7 @@ class GeneralSettingsPageTest extends TestCase
     {
         app(Settings::class)->set(['first_period' => 99999]);
 
-        Livewire::test(GeneralSettings::class)
+        Livewire::test(FeatureSettings::class)
             ->assertFormSet(['first_period' => null])
             ->call('save')
             ->assertHasNoFormErrors();
@@ -158,7 +222,7 @@ class GeneralSettingsPageTest extends TestCase
 
     public function test_empty_fields_are_saved_as_null(): void
     {
-        Livewire::test(GeneralSettings::class)
+        Livewire::test(NotificationSettings::class)
             ->fillForm(['settings.manager_email' => ''])
             ->call('save')
             ->assertHasNoFormErrors();
@@ -168,7 +232,7 @@ class GeneralSettingsPageTest extends TestCase
 
     public function test_institution_name_is_required(): void
     {
-        Livewire::test(GeneralSettings::class)
+        Livewire::test(InstitutionSettings::class)
             ->fillForm(['academico.company_name' => ''])
             ->call('save')
             ->assertHasFormErrors(['academico.company_name' => 'required']);
@@ -178,7 +242,7 @@ class GeneralSettingsPageTest extends TestCase
     {
         Storage::fake('public');
 
-        Livewire::test(GeneralSettings::class)
+        Livewire::test(InstitutionSettings::class)
             ->fillForm(['academico.logo' => UploadedFile::fake()->image('logo.png')])
             ->call('save')
             ->assertHasNoFormErrors();
@@ -191,7 +255,7 @@ class GeneralSettingsPageTest extends TestCase
     {
         app(Settings::class)->set(['academico.logo' => 'settings/logo.png']);
 
-        $this->get(GeneralSettings::getUrl())
+        $this->get(InstitutionSettings::getUrl())
             ->assertSee(Storage::disk('public')->url('settings/logo.png'));
     }
 

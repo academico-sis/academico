@@ -36,7 +36,7 @@ class SkillResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return __('Academic');
+        return __('Evaluation');
     }
 
     public static function getModelLabel(): string
