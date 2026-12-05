@@ -84,36 +84,6 @@ class Enrollment extends Model implements InvoiceableModel
     |--------------------------------------------------------------------------
     */
 
-    public function markAsPaid()
-    {
-        $this->status_id = 2;
-        $this->save();
-
-        // also mark children as paid
-        foreach ($this->childrenEnrollments as $child) {
-            $child->status_id = 2;
-            $child->save();
-        }
-    }
-
-    public function isPaid()
-    {
-        return $this->status_id === 2;
-    }
-
-    /** Invoices are kept as issued: marking the enrollment as unpaid leaves its invoice lines */
-    public function markAsUnpaid()
-    {
-        $this->status_id = 1;
-        $this->save();
-
-        // also mark children as unpaid
-        foreach ($this->childrenEnrollments as $child) {
-            $child->status_id = 1;
-            $child->save();
-        }
-    }
-
     /**
      * Whether the enrollment can be invoiced at checkout: it is pending, it is not the enrollment in a module (the
      * parent course is invoiced), and it has no invoice that is not canceled, so that it is never invoiced twice.
@@ -348,26 +318,6 @@ class Enrollment extends Model implements InvoiceableModel
             || $this->childrenEnrollments()->whereHas('invoiceDetails')->exists();
     }
 
-    public function getTotalPaidPriceAttribute()
-    {
-        $total = 0;
-        foreach ($this->invoices() as $invoice) {
-            $total += $invoice->paidTotal();
-        }
-
-        return $total;
-    }
-
-    public function totalPaidPrice()
-    {
-        $total = 0;
-        foreach ($this->invoices() as $invoice) {
-            $total += $invoice->paidTotal();
-        }
-
-        return $total;
-    }
-
     public function getHasBookForCourseAttribute()
     {
         if ($this->course->books->count() > 0) {
@@ -385,20 +335,6 @@ class Enrollment extends Model implements InvoiceableModel
 
             return 'OK';
         }
-    }
-
-    public function getBalanceAttribute()
-    {
-        if (! config('invoicing.invoices_contain_enrollments_only')) {
-            abort(422, 'Configuration options forbid to access this value');
-        }
-
-        $balance = $this->total_price;
-        foreach ($this->invoices() as $invoice) {
-            $balance -= $invoice->paidTotal();
-        }
-
-        return $balance;
     }
 
     public function price(): Attribute
