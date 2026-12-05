@@ -268,36 +268,6 @@ class AuthorizationGateTest extends TestCase
         $this->assertTrue(Gate::allows('view-teacher-calendar', $teacher));
     }
 
-    // ── view-room-calendar ──
-
-    public function test_view_room_calendar_allowed_for_teacher_when_config_enabled(): void
-    {
-        $teacher = Teacher::factory()->create();
-        config()->set('settings.teachers_can_view_calendars', true);
-
-        $this->actingAs($teacher->user);
-        $this->assertTrue(Gate::allows('view-room-calendar'));
-    }
-
-    public function test_view_room_calendar_denied_for_teacher_when_config_disabled(): void
-    {
-        $teacher = Teacher::factory()->create();
-        config()->set('settings.teachers_can_view_calendars', false);
-
-        $this->actingAs($teacher->user);
-        $this->assertFalse(Gate::allows('view-room-calendar'));
-    }
-
-    public function test_view_room_calendar_allowed_with_permission(): void
-    {
-        $user = User::factory()->create();
-        $user->givePermissionTo('calendars.view');
-        config()->set('settings.teachers_can_view_calendars', false);
-
-        $this->actingAs($user);
-        $this->assertTrue(Gate::allows('view-room-calendar'));
-    }
-
     // ── view-course ──
 
     public function test_view_course_allowed_for_course_teacher(): void
@@ -483,49 +453,5 @@ class AuthorizationGateTest extends TestCase
 
         $this->actingAs($user);
         $this->assertTrue(Gate::allows('view-teacher-hours', $teacher));
-    }
-
-    // ── edit-result ──
-
-    public function test_edit_result_allowed_with_permission(): void
-    {
-        $user = User::factory()->create();
-        $user->givePermissionTo('evaluation.edit');
-        $enrollment = Enrollment::factory()->create();
-
-        $this->actingAs($user);
-        $this->assertTrue(Gate::allows('edit-result', $enrollment));
-    }
-
-    public function test_edit_result_allowed_for_teacher_when_config_enabled(): void
-    {
-        $teacher = Teacher::factory()->create();
-        $course = Course::factory()->create(['teacher_id' => $teacher->id]);
-        $enrollment = Enrollment::factory()->create(['course_id' => $course->id]);
-        config()->set('settings.teachers_can_edit_result', true);
-
-        $this->actingAs($teacher->user);
-        $this->assertTrue(Gate::allows('edit-result', $enrollment));
-    }
-
-    public function test_edit_result_denied_for_teacher_when_config_disabled(): void
-    {
-        $teacher = Teacher::factory()->create();
-        $course = Course::factory()->create(['teacher_id' => $teacher->id]);
-        $enrollment = Enrollment::factory()->create(['course_id' => $course->id]);
-        config()->set('settings.teachers_can_edit_result', false);
-
-        $this->actingAs($teacher->user);
-        $this->assertFalse(Gate::allows('edit-result', $enrollment));
-    }
-
-    public function test_edit_result_denied_without_permission(): void
-    {
-        $user = User::factory()->create();
-        $enrollment = Enrollment::factory()->create();
-        config()->set('settings.teachers_can_edit_result', false);
-
-        $this->actingAs($user);
-        $this->assertFalse(Gate::allows('edit-result', $enrollment));
     }
 }

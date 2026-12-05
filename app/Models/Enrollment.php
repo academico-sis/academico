@@ -115,22 +115,6 @@ class Enrollment extends Model implements InvoiceableModel
         }
     }
 
-    public function addScholarship(Scholarship $scholarship)
-    {
-        $this->scholarships()->sync($scholarship);
-        if (config('invoicing.adding_scholarship_marks_as_paid')) {
-            $this->markAsPaid();
-        }
-    }
-
-    public function removeScholarship($scholarship)
-    {
-        $this->scholarships()->detach($scholarship);
-        if (config('invoicing.adding_scholarship_marks_as_paid')) {
-            $this->markAsUnpaid();
-        }
-    }
-
     /*
     |--------------------------------------------------------------------------
     | RELATIONS

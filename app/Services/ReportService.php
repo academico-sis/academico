@@ -22,8 +22,6 @@ class ReportService
                     $enrollments = 0;
                     $taught_hours = 0;
                     $sold_hours = 0;
-                    $takings = 0;
-                    $avg_takings = 0;
 
                     /** @var Period $data_period */
                     foreach ($yearData as $data_period) {
@@ -44,19 +42,12 @@ class ReportService
                             newStudents: $data_period->newStudents()->count(),
                             taughtHours: $taughtHoursCount,
                             soldHours: $soldHoursCount,
-                            takings: config('academico.include_takings_in_reports') ? $data_period->takings : null,
-                            avgTakings: config('academico.include_takings_in_reports') ? $data_period->takings / max(1, $taughtHoursCount) : null,
                             order: $data_period->order,
                         ))->toArray());
 
                         $enrollments += $enrollmentsCount;
                         $taught_hours += $taughtHoursCount;
                         $sold_hours += $soldHoursCount;
-
-                        if (config('academico.include_takings_in_reports')) {
-                            $takings += $data_period->takings;
-                            $avg_takings += $data_period->takings / max(1, $taughtHoursCount);
-                        }
 
                         unset($stats);
                         gc_collect_cycles();
@@ -75,8 +66,6 @@ class ReportService
                         newStudents: null,
                         taughtHours: $taught_hours,
                         soldHours: $sold_hours,
-                        takings: config('academico.include_takings_in_reports') ? $takings : null,
-                        avgTakings: config('academico.include_takings_in_reports') ? $avg_takings / count($yearData) : null,
                     );
 
                     DB::table(CachedReport::TABLE_NAME)->insert($yearData->toArray());

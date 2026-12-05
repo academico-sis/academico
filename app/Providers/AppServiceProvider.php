@@ -99,8 +99,6 @@ class AppServiceProvider extends ServiceProvider
         // users with explicit permission can view all calendars
         Gate::define('view-teacher-calendar', fn ($user, $teacher) => ($user->isTeacher() && $user->id == $teacher->id) || $user->can('calendars.view'));
 
-        Gate::define('view-room-calendar', fn ($user) => ($user->isTeacher() && config('settings.teachers_can_view_calendars')) || $user->can('calendars.view'));
-
         // Teachers can view their own courses,
         // users with explicit permission can view all courses
         Gate::define('view-course', fn ($user, $course) => ($user->isTeacher() && $user->id === $course->teacher_id) || $user->can('courses.view'));
@@ -118,19 +116,5 @@ class AppServiceProvider extends ServiceProvider
         // Teachers can view their own hours,
         // users with explicit permission can view all hours
         Gate::define('view-teacher-hours', fn ($user, $teacher) => ($user->isTeacher() && $user->id == $teacher->id) || $user->can('hr.view'));
-
-        // Teachers can edit results for their own students (if config allows),
-        // users with explicit permission can edit any result
-        Gate::define('edit-result', function ($user, $enrollment) {
-            if ($user->can('evaluation.edit')) {
-                return true;
-            }
-
-            if (config('settings.teachers_can_edit_result')) {
-                return $user->isTeacher() && $user->id === $enrollment->course->teacher_id;
-            }
-
-            return false;
-        });
     }
 }

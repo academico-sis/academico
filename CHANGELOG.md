@@ -12,6 +12,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Removed
 
+- Four settings that had no effect: *Teachers can edit the results of their students*, *Teachers can view room calendars*, *Include takings in reports* and *Adding a scholarship marks the enrollment as paid*. Teachers still give results in their own courses, and the calendars still follow the `calendars.view` permission.
+- The *Evaluation ready* checkbox of courses, and the *Evaluation complete* column of the list of courses, which had no other effect.
+- The takings of the cached report, which no report showed.
 - The "amount in words" and "pay until" lines of invoices. The payment deadline was always the invoice date plus 7 days, whatever the institution's terms.
 - `config/invoices.php` and the `lang/vendor/invoices` translations.
 

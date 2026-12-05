@@ -153,14 +153,6 @@ class Period extends Model
         return $current_students_ids->whereNotIn('student_id', $previous_period_student_ids);
     }
 
-    public function getTakingsAttribute()
-    {
-        return $this->real_enrollments()
-            ->without(['student', 'course', 'childrenEnrollments'])
-            ->get()
-            ->sum('total_paid_price');
-    }
-
     /** TODO this method can be furthered optimized and refactored */
     public function getCoursesWithPendingAttendanceAttribute()
     {

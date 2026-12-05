@@ -36,21 +36,11 @@ class FeatureSettings extends SettingsPage
                     Toggle::make('settings.external_courses_enabled')
                         ->label(__('External courses and partners')),
                 ]),
-            Section::make(__('Teachers'))
-                ->schema([
-                    Toggle::make('settings.teachers_can_edit_result')
-                        ->label(__('Teachers can edit the results of their students')),
-                    Toggle::make('settings.teachers_can_view_calendars')
-                        ->label(__('Teachers can view room calendars')),
-                ]),
             Section::make(__('Reports'))
                 ->columns(2)
                 ->schema([
                     Toggle::make('settings.attendance_reports_enabled')
                         ->label(__('Attendance reports'))
-                        ->columnSpanFull(),
-                    Toggle::make('academico.include_takings_in_reports')
-                        ->label(__('Include takings in reports'))
                         ->columnSpanFull(),
                     Select::make('first_period')
                         ->label(__('Reports start from period'))

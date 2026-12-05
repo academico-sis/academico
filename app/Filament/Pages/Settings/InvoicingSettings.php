@@ -44,8 +44,6 @@ class InvoicingSettings extends SettingsPage
                         ->label(__('Invoices only contain enrollments')),
                     Toggle::make('invoicing.allow_empty_payment_methods')
                         ->label(__('Allow payments without a payment method')),
-                    Toggle::make('invoicing.adding_scholarship_marks_as_paid')
-                        ->label(__('Adding a scholarship marks the enrollment as paid')),
                     Toggle::make('invoicing.skip_invoice_data_step')
                         ->label(__('Collapse the invoice data at checkout')),
                     Textarea::make('invoicing.invoice_footer')

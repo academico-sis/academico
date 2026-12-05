@@ -16,8 +16,6 @@ return [
 
     'allow_empty_payment_methods' => false,
 
-    'adding_scholarship_marks_as_paid' => false,
-
     'price_categories_enabled' => false,
 
     'skip_invoice_data_step' => false,

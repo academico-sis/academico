@@ -21,8 +21,6 @@ class CachedReport implements Arrayable
         public readonly ?int $newStudents,
         public readonly int $taughtHours,
         public readonly int $soldHours,
-        public readonly ?int $takings,
-        public readonly ?int $avgTakings,
         public readonly ?int $order = null,
     ) {
         $this->updated_at = Carbon::now();
@@ -41,8 +39,6 @@ class CachedReport implements Arrayable
             'new_students' => $this->newStudents,
             'taught_hours' => $this->taughtHours,
             'sold_hours' => $this->soldHours,
-            'takings' => $this->takings,
-            'avg_takings' => $this->avgTakings,
             'order' => $this->order,
         ];
     }
@@ -59,8 +55,6 @@ class CachedReport implements Arrayable
             newStudents: $data->new_students,
             taughtHours: $data->taught_hours,
             soldHours: $data->sold_hours,
-            takings: $data->takings,
-            avgTakings: $data->avg_takings,
             order: $data->order,
         );
     }
