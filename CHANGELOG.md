@@ -6,12 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Two settings, in *Settings > General settings > Features*, choose whether enrollments and invoices can be deleted for good. Both are on, as before. When enrollments cannot be deleted, staff change their status to Canceled, Transferred or Refund instead, and students who have enrollments cannot be deleted either. When invoices cannot be deleted, invoices are kept once issued, and so are the enrollments they bill, since deleting an enrollment deletes its invoice lines.
+
 ### Changed
 
+- The "Cancel enrollment" button of the enrollment page is now "Delete", since it deleted the enrollment rather than giving it the Canceled status. Its confirmation explains that the deletion cannot be undone, and that changing the status keeps a record of the enrollment. It now requires the permission to delete enrollments (`enrollments.delete`) instead of the permission to edit them, so secretaries no longer see it.
+- Deleting an enrollment, from its page, from the list or by deleting the student, always deletes its module enrollments, the attendance of the student in the course and its invoice lines, with the invoices left without lines. Deleting it from the list used to leave its attendance and module enrollments behind, and deleting the student left the invoice lines of their enrollments.
+- A result comment can only be written once a result is given. Writing a comment used to give the student the *pass* result, and send them the result email, when they had no result yet. Removing a result now also removes its comment.
 - Invoices are generated with mPDF, like certificates, instead of the `laraveldaily/laravel-invoices` package, which was GPL-licensed and brought a second PDF engine (dompdf). The invoice footer from the settings is now printed at the bottom of each page with the page numbers, line descriptions are shown on separate lines instead of with literal `<br>` tags, notes and comments keep their line breaks, and amounts use the separators of the institution's language. The invoice number printed on the PDF is now the reference shown in the panel and used in the file name (for example `FA26-7`, or the receipt number with manual numbering) instead of the `FA26.00007` format of the package.
 
 ### Removed
 
+- Four settings that had no effect: *Teachers can edit the results of their students*, *Teachers can view room calendars*, *Include takings in reports* and *Adding a scholarship marks the enrollment as paid*. Teachers still give results in their own courses, and the calendars still follow the `calendars.view` permission.
+- The *Evaluation ready* checkbox of courses, and the *Evaluation complete* column of the list of courses, which had no other effect.
+- The cached copy of the internal report, built every night by `academico:build-report`, which no report read: the reports compute their figures from the current data when they are opened. A migration drops the `cached_reports` table, and the command is removed.
+- Scheduled payments (installments of an enrollment, each invoiced on its own), inherited from the Backpack versions, and the *Scheduled payments* setting. They could no longer be created or checked out since 4.0.0: an enrollment paid in several times is one invoice that receives several payments. A migration drops the `scheduled_payments` table and the setting, and detaches the invoice lines that billed an installment: these invoices keep their lines, amounts and payments. Export the `scheduled_payments` table before upgrading if you still need the due dates of pending installments.
+- Coupons, which could be defined in the settings but were never used by the checkout. A migration drops the `coupons` table. Use discounts instead.
 - The "amount in words" and "pay until" lines of invoices. The payment deadline was always the invoice date plus 7 days, whatever the institution's terms.
 - `config/invoices.php` and the `lang/vendor/invoices` translations.
 

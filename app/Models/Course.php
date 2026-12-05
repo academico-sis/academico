@@ -30,7 +30,6 @@ class Course extends Model
         'start_date' => 'datetime',
         'end_date' => 'datetime',
         'exempt_attendance' => 'boolean',
-        'marked' => 'boolean',
     ];
 
     public $timestamps = true;

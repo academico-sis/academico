@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\CachedReport;
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
@@ -12,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create(CachedReport::TABLE_NAME, function (Blueprint $table) {
+        Schema::create('cached_reports', function (Blueprint $table) {
             $table->id();
             $table->integer('year_id')->nullable();
             $table->integer('period_id')->nullable();
@@ -35,6 +34,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists(CachedReport::TABLE_NAME);
+        Schema::dropIfExists('cached_reports');
     }
 };

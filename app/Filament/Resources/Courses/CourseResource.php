@@ -59,12 +59,11 @@ class CourseResource extends Resource
 
     protected static ?int $navigationSort = 100;
 
-
     public static function getNavigationGroup(): ?string
     {
         return __('Courses');
     }
-    
+
     public static function canAccess(): bool
     {
         return auth()->user()?->can('courses.view') ?? false;
@@ -194,9 +193,6 @@ class CourseResource extends Resource
                                     ->relationship('evaluationType', 'name')
                                     ->preload()
                                     ->nullable(),
-                                Checkbox::make('marked')
-                                    ->label(__('Evaluation ready'))
-                                    ->visibleOn('edit'),
                             ]),
 
                         Tab::make(__('Submodules'))
@@ -395,11 +391,6 @@ class CourseResource extends Resource
                     ->icon(fn ($state) => $state ? 'heroicon-o-arrow-uturn-left' : null)
                     ->tooltip(__('Submodule'))
                     ->toggleable(isToggledHiddenByDefault: true),
-                IconColumn::make('marked')
-                    ->boolean()
-                    ->label(__('Evaluation complete'))
-                    ->toggleable()
-                    ->visibleFrom('md'),
             ])
             ->filters([
                 SelectFilter::make('period_id')

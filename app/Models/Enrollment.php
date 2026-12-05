@@ -115,22 +115,6 @@ class Enrollment extends Model implements InvoiceableModel
         }
     }
 
-    public function addScholarship(Scholarship $scholarship)
-    {
-        $this->scholarships()->sync($scholarship);
-        if (config('invoicing.adding_scholarship_marks_as_paid')) {
-            $this->markAsPaid();
-        }
-    }
-
-    public function removeScholarship($scholarship)
-    {
-        $this->scholarships()->detach($scholarship);
-        if (config('invoicing.adding_scholarship_marks_as_paid')) {
-            $this->markAsUnpaid();
-        }
-    }
-
     /*
     |--------------------------------------------------------------------------
     | RELATIONS
@@ -160,14 +144,6 @@ class Enrollment extends Model implements InvoiceableModel
     public function invoices()
     {
         return $this->invoiceDetails->map(fn (InvoiceDetail $invoiceDetail) => $invoiceDetail->invoice)->filter();
-    }
-
-    // also includes invoices for this enrollment's scheduled payments.
-    public function relatedInvoices()
-    {
-        $scheduledPaymentsInvoices = $this->scheduledPayments->map(fn (ScheduledPayment $scheduledPayment) => $scheduledPayment->invoices());
-
-        return $this->invoices()->concat($scheduledPaymentsInvoices)->flatten(1);
     }
 
     public function comments(): MorphMany
@@ -200,27 +176,6 @@ class Enrollment extends Model implements InvoiceableModel
     public function grades(): HasMany
     {
         return $this->hasMany(Grade::class);
-    }
-
-    public function scheduledPayments(): HasMany
-    {
-        return $this->hasMany(ScheduledPayment::class);
-    }
-
-    public function saveScheduledPayments($payments)
-    {
-        $paymentsToDelete = $this->scheduledPayments()->pluck('id')->diff($payments->pluck('id'));
-        ScheduledPayment::whereIn('id', $paymentsToDelete)->delete();
-
-        foreach ($payments as $payment) {
-            $this->scheduledPayments()->updateOrCreate([
-                'id' => $payment->id,
-            ], [
-                'date' => $payment->date,
-                'value' => $payment->value,
-                'status' => $payment->status,
-            ]);
-        }
     }
 
     /*
@@ -323,25 +278,24 @@ class Enrollment extends Model implements InvoiceableModel
         return $this->course->price ?? 0;
     }
 
-    public function cancel()
+    /**
+     * Whether the settings allow deleting the enrollment for good. Deleting it also deletes its invoice lines,
+     * and the invoices left without any line: an invoiced enrollment is kept when invoices cannot be deleted.
+     */
+    public function canBeDeleted(): bool
     {
-        // if the enrollment had children, delete them entirely
-        if ($this->childrenEnrollments->count() > 0) {
-            foreach ($this->childrenEnrollments as $child) {
-                $child->delete();
-            }
+        if (! config('settings.enrollments_can_be_deleted')) {
+            return false;
         }
 
-        // delete attendance records related to the enrollment
-        $attendances = $this->course->attendance->where('student_id', $this->student->id);
-        Attendance::destroy($attendances->map(fn ($item, $key) => $item->id));
+        return config('settings.invoices_can_be_deleted') || ! $this->isInvoiced();
+    }
 
-        foreach ($this->course->children as $child) {
-            $attendances = $child->attendance->where('student_id', $this->student->id);
-            Attendance::destroy($attendances->map(fn ($item, $key) => $item->id));
-        }
-
-        $this->delete();
+    /** Whether the enrollment, or one of its module enrollments, is on an invoice */
+    public function isInvoiced(): bool
+    {
+        return $this->invoiceDetails()->exists()
+            || $this->childrenEnrollments()->whereHas('invoiceDetails')->exists();
     }
 
     public function getTotalPaidPriceAttribute()

@@ -78,18 +78,18 @@ class EnrollmentWritePermissionsTest extends TestCase
             ->assertActionHidden('edit_price')
             ->assertActionHidden('edit_status')
             ->assertActionHidden('change_course')
-            ->assertActionHidden('cancel');
+            ->assertActionHidden('delete');
 
         $this->get(EnrollmentResource::getUrl('change-course', ['record' => $this->enrollment]))->assertForbidden();
     }
 
-    public function test_secretaries_can_change_enrollments(): void
+    public function test_secretaries_can_change_enrollments_but_not_delete_them(): void
     {
         $this->actingAsStaff('secretary');
 
         Livewire::test(ViewEnrollment::class, ['record' => $this->enrollment->id])
             ->assertActionVisible('edit_price')
-            ->assertActionVisible('cancel')
+            ->assertActionHidden('delete')
             ->callAction('edit_price', data: ['total_price' => 80]);
 
         $this->assertEquals(80, $this->enrollment->fresh()->total_price);

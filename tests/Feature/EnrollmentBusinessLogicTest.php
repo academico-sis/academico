@@ -13,7 +13,6 @@ use App\Models\InvoiceType;
 use App\Models\Payment;
 use App\Models\Result;
 use App\Models\ResultType;
-use App\Models\Scholarship;
 use App\Models\Student;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -39,60 +38,6 @@ class EnrollmentBusinessLogicTest extends TestCase
             ['id' => 3, 'name' => json_encode(['fr' => 'Absent - Justified'])],
             ['id' => 4, 'name' => json_encode(['fr' => 'Absent - Unjustified'])],
         ]);
-    }
-
-    public function test_add_scholarship_marks_paid_when_config_enabled(): void
-    {
-        config()->set('invoicing.adding_scholarship_marks_as_paid', true);
-
-        $enrollment = Enrollment::factory()->create(['status_id' => 1]);
-        $scholarship = Scholarship::factory()->create();
-
-        $enrollment->addScholarship($scholarship);
-
-        $this->assertEquals(2, $enrollment->fresh()->status_id);
-        $this->assertTrue($enrollment->scholarships->contains($scholarship));
-    }
-
-    public function test_add_scholarship_does_not_mark_paid_when_config_disabled(): void
-    {
-        config()->set('invoicing.adding_scholarship_marks_as_paid', false);
-
-        $enrollment = Enrollment::factory()->create(['status_id' => 1]);
-        $scholarship = Scholarship::factory()->create();
-
-        $enrollment->addScholarship($scholarship);
-
-        $this->assertEquals(1, $enrollment->fresh()->status_id);
-        $this->assertTrue($enrollment->scholarships->contains($scholarship));
-    }
-
-    public function test_remove_scholarship_marks_unpaid_when_config_enabled(): void
-    {
-        config()->set('invoicing.adding_scholarship_marks_as_paid', true);
-
-        $enrollment = Enrollment::factory()->create(['status_id' => 2]);
-        $scholarship = Scholarship::factory()->create();
-        $enrollment->scholarships()->attach($scholarship);
-
-        $enrollment->removeScholarship($scholarship);
-
-        $this->assertEquals(1, $enrollment->fresh()->status_id);
-        $this->assertFalse($enrollment->fresh()->scholarships->contains($scholarship));
-    }
-
-    public function test_remove_scholarship_only_detaches_when_config_disabled(): void
-    {
-        config()->set('invoicing.adding_scholarship_marks_as_paid', false);
-
-        $enrollment = Enrollment::factory()->create(['status_id' => 2]);
-        $scholarship = Scholarship::factory()->create();
-        $enrollment->scholarships()->attach($scholarship);
-
-        $enrollment->removeScholarship($scholarship);
-
-        $this->assertEquals(2, $enrollment->fresh()->status_id);
-        $this->assertFalse($enrollment->fresh()->scholarships->contains($scholarship));
     }
 
     public function test_is_paid_returns_true_for_status_2(): void

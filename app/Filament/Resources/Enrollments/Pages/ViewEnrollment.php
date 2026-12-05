@@ -12,6 +12,7 @@ use App\Filament\Resources\Enrollments\RelationManagers\EnrollmentCommentsRelati
 use App\Filament\Resources\Enrollments\RelationManagers\ScholarshipsRelationManager;
 use App\Filament\Resources\Invoices\InvoiceResource;
 use Filament\Actions\Action;
+use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -84,24 +85,17 @@ class ViewEnrollment extends ViewRecord
                 ->visible(fn (): bool => EnrollmentResource::canEdit($this->record))
                 ->url(EnrollmentResource::getUrl('change-course', ['record' => $this->record])),
 
-            Action::make('cancel')
-                ->label(__('Cancel Enrollment'))
-                ->color('danger')
-                ->icon('heroicon-o-x-circle')
-                ->visible(fn (): bool => EnrollmentResource::canEdit($this->record))
-                ->requiresConfirmation()
-                ->modalDescription(__('This will cancel the enrollment and delete associated attendance records. This action cannot be undone.'))
-                ->action(function () {
-                    $this->record->cancel();
-                    $this->redirect(EnrollmentResource::getUrl('index'));
-                }),
+            DeleteAction::make()
+                ->modalHeading(__('Delete the enrollment for good?'))
+                ->modalDescription(__('The enrollment is deleted for good, with its attendance, its module enrollments and its invoice lines. This cannot be undone. To keep a record of a student who stopped coming or was refunded, change the status of the enrollment to Canceled, Transferred or Refund instead.'))
+                ->successRedirectUrl(EnrollmentResource::getUrl('index')),
         ];
     }
 
     protected function getInvoicesHtml(): string
     {
         $enrollment = $this->getRecord();
-        $invoices = $enrollment->relatedInvoices()->unique('id');
+        $invoices = $enrollment->invoices()->unique('id');
 
         if ($invoices->isEmpty()) {
             return '<p class="text-sm text-gray-500">'.__('No invoices').'</p>';

@@ -8,7 +8,11 @@ return [
     'manager_email' => null,
     'courses_timezone' => 'UTC',
     'external_courses_enabled' => false,
-    'teachers_can_edit_result' => false,
     'attendance_reports_enabled' => false,
-    'teachers_can_view_calendars' => false,
+    /*
+     * Whether enrollments and invoices can be deleted for good. When they cannot, enrollments are kept
+     * with another status, and invoices are kept once issued, with the enrollments they bill.
+     */
+    'enrollments_can_be_deleted' => true,
+    'invoices_can_be_deleted' => true,
 ];

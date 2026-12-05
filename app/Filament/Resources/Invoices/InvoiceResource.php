@@ -28,8 +28,11 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Auth\Access\Response;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use UnitEnum;
 
 class InvoiceResource extends Resource
 {
@@ -42,6 +45,18 @@ class InvoiceResource extends Resource
     public static function canAccess(): bool
     {
         return auth()->user()?->hasRole('admin') ?? false;
+    }
+
+    /** Invoices are kept once issued when the settings forbid deleting them */
+    public static function getAuthorizationResponse(string|UnitEnum $action, ?Model $record = null): Response
+    {
+        $action = $action instanceof UnitEnum ? ($action instanceof BackedEnum ? $action->value : $action->name) : $action;
+
+        if (in_array($action, ['delete', 'deleteAny', 'forceDelete', 'forceDeleteAny'], true) && ! ($record ?? new Invoice)->canBeDeleted()) {
+            return Response::deny();
+        }
+
+        return parent::getAuthorizationResponse($action, $record);
     }
 
     public static function shouldRegisterNavigation(): bool

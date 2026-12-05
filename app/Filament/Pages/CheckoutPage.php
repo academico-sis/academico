@@ -12,7 +12,6 @@ use App\Models\InvoiceDetail;
 use App\Models\InvoiceType;
 use App\Models\Payment;
 use App\Models\Paymentmethod;
-use App\Models\ScheduledPayment;
 use App\Models\Tax;
 use App\Traits\ReportsErrors;
 use BackedEnum;
@@ -147,37 +146,7 @@ class CheckoutPage extends Page
             }
         }
 
-        // Pre-populate from scheduled payment
-        if ($scheduledPaymentId = request('scheduled_payment_id')) {
-            $sp = ScheduledPayment::with(['enrollment.student.user'])->find($scheduledPaymentId);
-            if ($sp) {
-                $this->enrollment = $sp->enrollment;
-
-                $products[] = [
-                    'product_name' => __('Scheduled Payment').' - '.$sp->date?->format('Y-m-d'),
-                    'product_code' => '',
-                    'product_type' => ScheduledPayment::class,
-                    'product_id' => $sp->id,
-                    'price' => $sp->value,
-                    'quantity' => 1,
-                    'comment' => '',
-                ];
-
-                $student = $sp->enrollment->student ?? null;
-                $user = $student?->user;
-                if ($user) {
-                    $clientData = [
-                        'client_name' => $user->firstname.' '.$user->lastname,
-                        'client_email' => $user->email,
-                        'client_phone' => $student->phone->first()?->phone_number ?? '',
-                        'client_idnumber' => $student->idnumber ?? '',
-                        'client_address' => $student->address ?? '',
-                    ];
-                }
-            }
-        }
-
-        if (! $this->enrollment && ! request('scheduled_payment_id')) {
+        if (! $this->enrollment) {
             abort(404);
         }
 
@@ -687,20 +656,6 @@ class CheckoutPage extends Page
 
         if ($invoice->totalPrice() <= 0 || $invoice->totalPrice() > $invoice->paidTotal()) {
             return;
-        }
-
-        // Mark scheduled payments as paid
-        foreach ($invoice->scheduledPayments as $detail) {
-            $sp = $detail->product;
-            if ($sp instanceof ScheduledPayment) {
-                $sp->markAsPaid();
-
-                // If all scheduled payments for this enrollment are paid, mark enrollment as paid
-                $enrollment = $sp->enrollment;
-                if ($enrollment && $enrollment->scheduledPayments()->where('status', '!=', 2)->doesntExist()) {
-                    $enrollment->update(['status_id' => 2]);
-                }
-            }
         }
 
         // Mark enrollments as paid

@@ -10,18 +10,7 @@ The first versions of this project were built with the awesome Backpack for Lara
 
 ## Upgrading from a Backpack version
 
-The Filament version keeps the database structure of the Backpack versions: courses, students, enrollments, attendance, grades and invoices are stored in the same tables, and the migrations upgrade an existing database in place. It is not a drop-in replacement, though. Some features of the Backpack versions are deprecated and removed from the Filament version, together with the tables, columns and settings that held their data:
-
-- Features that were developed for specific institutions, such as their accounting and mailing integrations, enrollment sheets and certificate templates, are no longer part of the core application.
-- Features that nothing used anymore, or that the Filament version handles differently, are removed with their data.
-
-The **Removed** sections of the [changelog](CHANGELOG.md) list them, release by release, with the columns and tables that the migrations drop. Their data is deleted for good when the migrations run.
-
-Proceed with caution when moving an old (pre-2026) Backpack install to the Filament version:
-
-1. Back up the database and the uploaded files.
-2. Read the Removed and Changed sections of the changelog, and export the data you still need from the columns and tables that are dropped.
-3. Run the migrations on a copy of the database first (`php artisan academico:migrate`), and check the result in the application before upgrading the real install. Some migrations stop with an explanation when the data needs a decision first, for example when several users share an email address (see `php artisan academico:deduplicate-emails`).
+The Filament version keeps the database structure of the Backpack versions and upgrades an existing database in place, but it is not a drop-in replacement: some features of the Backpack versions are removed, with the data they held. Read [Upgrading from a Backpack version](docs/hosting/upgrading-from-backpack.md) before running the migrations on a pre-2026 install.
 
 # Disclaimer
 This software is provided "as-is", without any warranties. Please use with caution, and report bugs if you encounter them. Contributions are welcome to make Academico a better, more usable software.
@@ -175,98 +164,11 @@ docker compose down -v       # Stop containers and delete the database and depen
 
 ## Serving several institutions
 
-An install serves a single institution by default. To serve several, each with its own database, files and domains, set `LANDLORD_DB_DATABASE` to a separate database that holds the list of institutions (the *tenants*) and their domains. The `DB_*` user needs the right to create databases: each institution gets its own database on the same server.
-
-```bash
-# Create the landlord tables (and, later, run every migration after an upgrade)
-php artisan academico:migrate --force
-
-# Create an institution: its database, files folder, domain and first administrator, who receives a link to choose a password
-php artisan academico:tenant:create "Example School" school.example.org --admin-email=admin@example.org --admin-firstname=Jane --admin-lastname=Doe
-
-# Add another domain, make it the primary one (used in links and emails), or remove one
-php artisan academico:tenant:domain "Example School" www.example-school.org --primary
-php artisan academico:tenant:domain "Example School" school.example.org --remove
-
-# List the institutions
-php artisan academico:tenant:list
-
-# Run a command for one institution, or for all of them without --tenant
-php artisan tenants:artisan "academico:resync-coursetimes 12" --tenant=1
-```
-
-- Each domain must point to the server. Requests on a host name that matches no institution get a 404, unless `TENANCY_DEFAULT_TENANT` names an institution to use instead.
-- One scheduler (`php artisan schedule:run` every minute) and one queue worker serve all institutions. Scheduled tasks run for each institution at its time, in its timezone. The queue and the cache are stored in the landlord database.
-- The files of each institution are in `storage/tenants/<ID>`.
-- Set the database with `DB_HOST`, `DB_PORT`, `DB_USERNAME` and `DB_PASSWORD`: `DB_URL` is refused, because a database named in it would win over the database of each institution. The file cache store is refused as well, because it would share cached data between institutions.
-- `academico:migrate` goes on with the other institutions when the migrations of one fail, and then exits with an error.
-
-A single-institution install needs none of this: its database also holds the landlord tables, and its one institution answers on any host name.
-
-### Behind Traefik
-
-One web container serves all institutions, so its routes are best kept in a [file provider](https://doc.traefik.io/traefik/providers/file/) configuration rather than in Docker labels: Traefik reloads the file when it changes, without recreating the container. When you add an institution, add its domains to the file; Traefik then requests their certificates.
-
-```yaml
-# traefik/dynamic/academico.yml, loaded with
-#   --providers.file.directory=/dynamic
-#   --providers.file.watch=true
-http:
-  routers:
-    academico-example-school:
-      rule: Host(`school.example.org`) || Host(`www.example-school.org`)
-      entryPoints: [websecure]
-      service: academico
-      tls:
-        certResolver: letsencrypt
-  services:
-    academico:
-      loadBalancer:
-        servers:
-          - url: http://academico:80
-```
-
-Redirect HTTP to HTTPS on the `web` entry point (`--entrypoints.web.http.redirections.entrypoint.to=websecure`), or add an HTTP router with a `redirectScheme` middleware.
-
-```yaml
-services:
-  academico:
-    image: academicosis/academico:latest
-    # The server starts even when the migrations of one institution fail: the others stay online
-    command: sh -c 'php artisan academico:migrate --force; php artisan optimize && frankenphp run --config /etc/caddy/Caddyfile'
-    env_file: .env
-    environment:
-      SERVER_NAME: ":80"    # Traefik handles HTTPS
-    volumes:
-      - ./storage:/app/storage
-
-  academico-scheduler:
-    image: academicosis/academico:latest
-    command: sh -c 'while true; do php artisan schedule:run --no-interaction; sleep 60; done'
-    env_file: .env
-    volumes:
-      - ./storage:/app/storage
-
-  academico-worker:
-    image: academicosis/academico:latest
-    command: php artisan queue:work --tries=3 --timeout=60
-    env_file: .env
-    volumes:
-      - ./storage:/app/storage
-```
-
-- One web container, one scheduler and one worker serve all institutions. The storage folder must be writable by `www-data` (UID 33).
-- The web container runs the migrations of every institution when it starts. If those of one institution fail, the error is in the container logs (`docker compose logs academico`); fix the cause, then run `php artisan academico:migrate --force` again.
-- Set `TRUSTED_PROXIES=*` when the application container publishes no port and can only be reached through Traefik, so that the client IP addresses and HTTPS links are right.
-- The database user creates one database per institution, named after `TENANCY_DATABASE_PREFIX` (`academico_` by default) and the institution. With MariaDB, this grant lets it create and use the databases whose name starts with the prefix. Choose a prefix that no other database on the server uses, since the grant covers all of them, and name the landlord database with it, for example `academico_landlord`.
-
-```sql
-GRANT ALL PRIVILEGES ON `academico\_%`.* TO 'academico'@'%';
-```
+An install serves a single institution by default. One install can also serve several institutions, each with its own database, files and domains: see [Serving several institutions](docs/hosting/multi-tenancy.md), which also shows a setup behind Traefik.
 
 # Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to set up a development environment and submit changes. Notable changes are listed in [CHANGELOG.md](CHANGELOG.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to set up a development environment and submit changes. The [documentation](docs/README.md) explains the vocabulary of the domain and the business rules behind the features. Notable changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 To report a security problem, follow the [security policy](SECURITY.md) instead of opening a public issue.
 

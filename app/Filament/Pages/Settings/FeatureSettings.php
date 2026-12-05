@@ -36,21 +36,20 @@ class FeatureSettings extends SettingsPage
                     Toggle::make('settings.external_courses_enabled')
                         ->label(__('External courses and partners')),
                 ]),
-            Section::make(__('Teachers'))
+            Section::make(__('Deleting records'))
                 ->schema([
-                    Toggle::make('settings.teachers_can_edit_result')
-                        ->label(__('Teachers can edit the results of their students')),
-                    Toggle::make('settings.teachers_can_view_calendars')
-                        ->label(__('Teachers can view room calendars')),
+                    Toggle::make('settings.enrollments_can_be_deleted')
+                        ->label(__('Enrollments can be deleted'))
+                        ->helperText(__('When this is off, enrollments are kept for the record: change their status to Canceled, Transferred or Refund instead.')),
+                    Toggle::make('settings.invoices_can_be_deleted')
+                        ->label(__('Invoices can be deleted'))
+                        ->helperText(__('When this is off, invoices are kept once they are issued, and so are the enrollments they bill.')),
                 ]),
             Section::make(__('Reports'))
                 ->columns(2)
                 ->schema([
                     Toggle::make('settings.attendance_reports_enabled')
                         ->label(__('Attendance reports'))
-                        ->columnSpanFull(),
-                    Toggle::make('academico.include_takings_in_reports')
-                        ->label(__('Include takings in reports'))
                         ->columnSpanFull(),
                     Select::make('first_period')
                         ->label(__('Reports start from period'))

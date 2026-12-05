@@ -165,7 +165,7 @@ class EnrollmentFeatureTest extends TestCase
         $this->assertEquals(1, $childEnrollment->status_id);
     }
 
-    public function test_enrollment_cancel_deletes_children_and_attendance(): void
+    public function test_deleting_an_enrollment_deletes_the_attendance_of_the_student(): void
     {
         $course = Course::factory()->create();
 
@@ -190,7 +190,7 @@ class EnrollmentFeatureTest extends TestCase
         ]);
 
         $enrollmentId = $enrollment->id;
-        $enrollment->cancel();
+        $enrollment->delete();
 
         $this->assertDatabaseMissing('enrollments', ['id' => $enrollmentId]);
         $this->assertDatabaseMissing('attendances', [

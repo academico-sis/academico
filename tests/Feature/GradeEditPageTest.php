@@ -9,12 +9,15 @@ use App\Models\EvaluationType;
 use App\Models\Grade;
 use App\Models\GradeType;
 use App\Models\Period;
+use App\Models\Result;
+use App\Models\ResultType;
 use App\Models\Student;
 use App\Models\Teacher;
 use App\Models\User;
 use App\Models\Year;
 use App\Services\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -286,5 +289,64 @@ class GradeEditPageTest extends TestCase
 
         $this->assertEquals(1, Grade::where('enrollment_id', $enrollment->id)->where('grade_type_id', $this->gradeType->id)->count());
         $this->assertEquals(18, Grade::where('enrollment_id', $enrollment->id)->where('grade_type_id', $this->gradeType->id)->first()->grade);
+    }
+
+    public function test_save_comment_without_result_gives_no_result_and_sends_no_email(): void
+    {
+        Mail::fake();
+        config()->set('academico.send_emails_for_results', true);
+        ResultType::factory()->create();
+        $enrollment = Enrollment::create([
+            'student_id' => Student::factory()->create()->id,
+            'course_id' => $this->course->id,
+            'status_id' => 1,
+        ]);
+
+        Livewire::withQueryParams(['courseId' => $this->course->id])->test(GradeEdit::class)
+            ->call('saveComment', $enrollment->id, 'Great progress')
+            ->assertNotified(__('Choose a result before writing a comment'));
+
+        $this->assertDatabaseMissing('results', ['enrollment_id' => $enrollment->id]);
+        $this->assertDatabaseMissing('comments', ['body' => 'Great progress']);
+        Mail::assertNothingQueued();
+    }
+
+    public function test_save_comment_adds_the_comment_to_the_result(): void
+    {
+        $enrollment = Enrollment::create([
+            'student_id' => Student::factory()->create()->id,
+            'course_id' => $this->course->id,
+            'status_id' => 1,
+        ]);
+        $result = Result::create([
+            'enrollment_id' => $enrollment->id,
+            'result_type_id' => ResultType::factory()->create()->id,
+        ]);
+
+        Livewire::withQueryParams(['courseId' => $this->course->id])->test(GradeEdit::class)
+            ->call('saveComment', $enrollment->id, 'Great progress');
+
+        $this->assertSame('Great progress', $result->comments()->sole()->body);
+    }
+
+    public function test_removing_the_result_deletes_its_comment(): void
+    {
+        $enrollment = Enrollment::create([
+            'student_id' => Student::factory()->create()->id,
+            'course_id' => $this->course->id,
+            'status_id' => 1,
+        ]);
+        $result = Result::create([
+            'enrollment_id' => $enrollment->id,
+            'result_type_id' => ResultType::factory()->create()->id,
+        ]);
+        $comment = $result->comments()->create(['body' => 'Old comment']);
+
+        Livewire::withQueryParams(['courseId' => $this->course->id])->test(GradeEdit::class)
+            ->call('saveResult', $enrollment->id, '')
+            ->assertSet("comments.{$enrollment->id}", '');
+
+        $this->assertModelMissing($result);
+        $this->assertModelMissing($comment);
     }
 }

@@ -185,6 +185,13 @@ class Student extends Model implements HasMedia
             ->orderByDesc('created_at');
     }
 
+    /** Deleting a student deletes their enrollments: it is allowed only when each of them can be deleted */
+    public function canBeDeleted(): bool
+    {
+        return Enrollment::where('student_id', $this->id)->get()
+            ->every(fn (Enrollment $enrollment): bool => $enrollment->canBeDeleted());
+    }
+
     public function institution(): BelongsTo
     {
         return $this->belongsTo(Institution::class);

@@ -32,6 +32,7 @@ use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class EnrollmentResource extends Resource
 {
@@ -50,6 +51,11 @@ class EnrollmentResource extends Resource
     public static function canAccess(): bool
     {
         return auth()->user()?->can('enrollments.view') ?? false;
+    }
+
+    protected static function canDeleteRecord(?Model $record): bool
+    {
+        return $record instanceof Enrollment ? $record->canBeDeleted() : (bool) config('settings.enrollments_can_be_deleted');
     }
 
     public static function getNavigationGroup(): ?string
@@ -232,7 +238,8 @@ class EnrollmentResource extends Resource
                 BulkActionGroup::make([
                     ExportBulkAction::make()
                         ->exporter(EnrollmentExporter::class),
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()
+                        ->authorizeIndividualRecords(),
                 ]),
             ]);
     }

@@ -34,8 +34,6 @@ class InvoicingSettings extends SettingsPage
                             'manual' => __('Manual, with the receipt number entered at checkout'),
                         ])
                         ->required(),
-                    Toggle::make('invoicing.allow_scheduled_payments')
-                        ->label(__('Scheduled payments')),
                     Toggle::make('invoicing.price_categories_enabled')
                         ->label(__('Price categories')),
                     Toggle::make('invoicing.add_books_to_invoices')
@@ -44,8 +42,6 @@ class InvoicingSettings extends SettingsPage
                         ->label(__('Invoices only contain enrollments')),
                     Toggle::make('invoicing.allow_empty_payment_methods')
                         ->label(__('Allow payments without a payment method')),
-                    Toggle::make('invoicing.adding_scholarship_marks_as_paid')
-                        ->label(__('Adding a scholarship marks the enrollment as paid')),
                     Toggle::make('invoicing.skip_invoice_data_step')
                         ->label(__('Collapse the invoice data at checkout')),
                     Textarea::make('invoicing.invoice_footer')

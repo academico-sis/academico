@@ -254,7 +254,7 @@ class GradeEdit extends Page
         $this->authorizeEnrollmentEdit($enrollmentId);
 
         if ($resultTypeId === '') {
-            Result::where('enrollment_id', $enrollmentId)->delete();
+            $this->deleteResult($enrollmentId);
         } else {
             Result::updateOrCreate(
                 ['enrollment_id' => $enrollmentId],
@@ -280,6 +280,17 @@ class GradeEdit extends Page
             ->send();
     }
 
+    /** The comment belongs to the result: it goes with it, so that it does not come back with a later result */
+    protected function deleteResult(int $enrollmentId): void
+    {
+        foreach (Result::where('enrollment_id', $enrollmentId)->get() as $result) {
+            $result->comments()->delete();
+            $result->delete();
+        }
+
+        $this->comments[$enrollmentId] = '';
+    }
+
     public function saveComment(int $enrollmentId, string $body): void
     {
         if ($this->isReadOnly) {
@@ -288,10 +299,17 @@ class GradeEdit extends Page
 
         $this->authorizeEnrollmentEdit($enrollmentId);
 
-        $result = Result::firstOrCreate(
-            ['enrollment_id' => $enrollmentId],
-            ['result_type_id' => ResultType::first()?->id ?? 1],
-        );
+        // A comment goes with a result: writing one must not give the student a result they were not given
+        $result = Result::where('enrollment_id', $enrollmentId)->first();
+
+        if (! $result) {
+            Notification::make()
+                ->warning()
+                ->title(__('Choose a result before writing a comment'))
+                ->send();
+
+            return;
+        }
 
         $existingComment = $result->comments()->first();
 
