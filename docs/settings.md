@@ -66,6 +66,7 @@ See [Invoicing and payments](features/invoicing.md).
 | Add the course books to the cart at checkout | The books of the course are added to the cart (on by default). |
 | Invoices only contain enrollments | Hides the *Add fee* field at checkout, and lets Academico compute the balance of each enrollment. |
 | Allow payments without a payment method | The payment method becomes optional at checkout. |
+| Enrollments can be marked as paid by hand | Staff can give the *Paid* status from the enrollment page (on by default). Off, enrollments become paid only through the payments of their invoices. |
 | Collapse the invoice data at checkout | The client details are folded at checkout, to save a step. |
 | Invoice footer | Text printed at the bottom of each page of the invoices, such as bank details or legal mentions. |
 

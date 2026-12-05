@@ -893,5 +893,8 @@
     "Add a payment": "Add a payment",
     "The payment is recorded on the invoice :reference.": "The payment is recorded on the invoice :reference.",
     "Also cancel the invoices of the enrollment": "Also cancel the invoices of the enrollment",
-    "Their payments are kept. Turn this off to keep the invoices, for example when the school keeps what was paid.": "Their payments are kept. Turn this off to keep the invoices, for example when the school keeps what was paid."
+    "Their payments are kept. Turn this off to keep the invoices, for example when the school keeps what was paid.": "Their payments are kept. Turn this off to keep the invoices, for example when the school keeps what was paid.",
+    "Enrollments are marked as paid by their payments.": "Enrollments are marked as paid by their payments.",
+    "Enrollments can be marked as paid by hand": "Enrollments can be marked as paid by hand",
+    "When this is off, enrollments become paid only through the payments of their invoices.": "When this is off, enrollments become paid only through the payments of their invoices."
 }

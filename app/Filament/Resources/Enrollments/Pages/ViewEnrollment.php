@@ -28,9 +28,11 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Colors\Color;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\HtmlString;
+use Illuminate\Validation\ValidationException;
 
 class ViewEnrollment extends ViewRecord
 {
@@ -102,7 +104,9 @@ class ViewEnrollment extends ViewRecord
                 ->form([
                     Select::make('status_id')
                         ->label(__('Status'))
-                        ->relationship('enrollmentStatus', 'name')
+                        ->relationship('enrollmentStatus', 'name', modifyQueryUsing: fn (Builder $query): Builder => $this->canBeMarkedAsPaidByHand()
+                            ? $query
+                            : $query->whereKeyNot(2))
                         ->required()
                         ->preload()
                         ->live(),
@@ -114,6 +118,10 @@ class ViewEnrollment extends ViewRecord
                             && $this->record->activeInvoices()->isNotEmpty()),
                 ])
                 ->action(function (array $data) {
+                    if ((int) $data['status_id'] === 2 && ! $this->canBeMarkedAsPaidByHand()) {
+                        throw ValidationException::withMessages(['mountedActions.0.data.status_id' => __('Enrollments are marked as paid by their payments.')]);
+                    }
+
                     DB::transaction(function () use ($data): void {
                         $this->record->update(['status_id' => $data['status_id']]);
 
@@ -137,6 +145,15 @@ class ViewEnrollment extends ViewRecord
                 ->modalDescription(__('The enrollment is deleted for good, with its attendance and its module enrollments. This cannot be undone. To keep a record of a student who stopped coming or was refunded, change the status of the enrollment to Canceled, Transferred or Refund instead.'))
                 ->successRedirectUrl(EnrollmentResource::getUrl('index')),
         ];
+    }
+
+    /**
+     * Unless the settings allow it, an enrollment only becomes paid through the payments of its invoices. An
+     * enrollment that is already paid keeps the choice, so that its status can be shown in the form.
+     */
+    private function canBeMarkedAsPaidByHand(): bool
+    {
+        return config('invoicing.enrollments_can_be_marked_as_paid_by_hand') || (int) $this->record->status_id === 2;
     }
 
     protected function getInvoicesHtml(): string
