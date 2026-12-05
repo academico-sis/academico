@@ -2,46 +2,53 @@
 
 namespace Tests\Feature;
 
+use App\Models\Invoice;
 use App\Models\InvoiceDetail;
+use App\Models\Payment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
+/**
+ * Prices are given before tax. A line without tax costs its price; a taxed line adds its tax, rounded to the cent.
+ */
 class InvoiceDetailBusinessLogicTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_final_price_divides_stored_value_by_100(): void
+    public function test_a_line_without_tax_costs_its_price_times_its_quantity(): void
     {
-        $detail = InvoiceDetail::factory()->create();
+        $line = InvoiceDetail::factory()->create(['price' => 12.5, 'quantity' => 3]);
 
-        // Set raw final_price in DB as cents
-        \DB::table('invoice_details')->where('id', $detail->id)->update(['final_price' => 5000]);
-
-        $detail = $detail->fresh();
-        $this->assertEquals(50, $detail->final_price);
+        $this->assertSame(3750, $line->subtotalInCents());
+        $this->assertSame(0, $line->taxInCents());
+        $this->assertSame(3750, $line->totalInCents());
     }
 
-    public function test_final_price_falls_back_to_price_when_null(): void
+    public function test_the_tax_of_a_line_is_computed_on_its_price_times_its_quantity(): void
     {
-        $detail = InvoiceDetail::factory()->create(['price' => 75]);
+        $line = InvoiceDetail::factory()->create(['price' => 12.5, 'quantity' => 2, 'tax_name' => 'VAT', 'tax_rate' => 5.5]);
 
-        // Ensure final_price is null in DB
-        \DB::table('invoice_details')->where('id', $detail->id)->update(['final_price' => null]);
-
-        $detail = $detail->fresh();
-        $this->assertEquals($detail->price, $detail->final_price);
+        $this->assertSame(2500, $line->subtotalInCents());
+        $this->assertSame(138, $line->taxInCents());
+        $this->assertSame(2638, $line->totalInCents());
     }
 
-    public function test_total_price_returns_zero_when_no_raw_value(): void
+    public function test_the_invoice_is_paid_when_its_total_tax_included_is_paid(): void
     {
-        $detail = InvoiceDetail::factory()->create(['price' => 100]);
+        $invoice = Invoice::factory()->create();
+        InvoiceDetail::factory()->create(['invoice_id' => $invoice->id, 'price' => 100, 'tax_name' => 'VAT', 'tax_rate' => 20]);
+        InvoiceDetail::factory()->create(['invoice_id' => $invoice->id, 'price' => 50, 'tax_name' => 'VAT', 'tax_rate' => 20]);
+        InvoiceDetail::factory()->create(['invoice_id' => $invoice->id, 'price' => 10]);
 
-        // Set quantity in DB
-        \DB::table('invoice_details')->where('id', $detail->id)->update(['quantity' => 3]);
+        Payment::factory()->create(['invoice_id' => $invoice->id, 'value' => 160]);
+        $this->assertSame(Invoice::STATUS_PARTIALLY_PAID, $invoice->fresh()->status);
 
-        $detail = $detail->fresh();
+        Payment::factory()->create(['invoice_id' => $invoice->id, 'value' => 30]);
 
-        // getTotalPriceAttribute receives null (no total_price column), so result is 0
-        $this->assertEquals(0, $detail->total_price);
+        $invoice = $invoice->fresh();
+        $this->assertSame(16000, $invoice->subtotalInCents());
+        $this->assertSame([['name' => 'VAT', 'rate' => 20.0, 'amount' => 3000]], $invoice->taxBreakdown());
+        $this->assertSame(190.0, $invoice->totalPrice());
+        $this->assertSame(Invoice::STATUS_PAID, $invoice->status);
     }
 }

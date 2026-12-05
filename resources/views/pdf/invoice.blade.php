@@ -63,8 +63,11 @@
             <tr>
                 <th>{{ __('Description') }}</th>
                 <th class="number" style="width: 20mm;">{{ __('Quantity') }}</th>
-                <th class="number" style="width: 30mm;">{{ __('Price') }}</th>
-                <th class="number" style="width: 30mm;">{{ __('Total') }}</th>
+                <th class="number" style="width: 30mm;">{{ $hasTaxes ? __('Price excl. tax') : __('Price') }}</th>
+                @if ($hasTaxes)
+                    <th class="number" style="width: 20mm;">{{ __('Tax') }}</th>
+                @endif
+                <th class="number" style="width: 30mm;">{{ $hasTaxes ? __('Total excl. tax') : __('Total') }}</th>
             </tr>
         </thead>
         <tbody>
@@ -78,11 +81,26 @@
                     </td>
                     <td class="number">{{ $item['quantity'] }}</td>
                     <td class="number">{{ $item['price'] }}</td>
+                    @if ($hasTaxes)
+                        <td class="number">{{ $item['tax'] }}</td>
+                    @endif
                     <td class="number">{{ $item['total'] }}</td>
                 </tr>
             @endforeach
+            @if ($hasTaxes)
+                <tr>
+                    <td colspan="4">{{ __('Total excl. tax') }}</td>
+                    <td class="number">{{ $subtotal }}</td>
+                </tr>
+                @foreach ($taxes as $tax)
+                    <tr>
+                        <td colspan="4">{{ $tax['label'] }}</td>
+                        <td class="number">{{ $tax['amount'] }}</td>
+                    </tr>
+                @endforeach
+            @endif
             <tr class="total">
-                <td colspan="3">{{ __('Total') }}</td>
+                <td colspan="{{ $hasTaxes ? 4 : 3 }}">{{ $hasTaxes ? __('Total incl. tax') : __('Total') }}</td>
                 <td class="number">{{ $total }}</td>
             </tr>
         </tbody>

@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Filament\Pages\CheckoutPage;
 use App\Filament\Resources\Enrollments\Pages\ViewEnrollment;
 use App\Models\Course;
+use App\Models\Discount;
 use App\Models\Enrollment;
 use App\Models\Fee;
 use App\Models\Invoice;
@@ -12,9 +13,11 @@ use App\Models\InvoiceType;
 use App\Models\Paymentmethod;
 use App\Models\Period;
 use App\Models\Student;
+use App\Models\Tax;
 use App\Models\User;
 use App\Models\Year;
 use App\Services\Settings;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
@@ -407,6 +410,49 @@ class CheckoutPageTest extends TestCase
             ->assertHasFormErrors(['receipt_number' => 'unique']);
 
         $this->assertDatabaseCount('invoices', 1);
+    }
+
+    public function test_the_default_tax_applies_to_each_line_and_the_payment_includes_it(): void
+    {
+        $vat = Tax::factory()->create(['name' => 'VAT', 'value' => 20, 'default' => true]);
+        Tax::factory()->create(['default' => false]);
+
+        $checkout = Livewire::withQueryParams(['enrollment_id' => $this->enrollment->id])
+            ->test(CheckoutPage::class);
+
+        $this->assertSame($vat->id, collect($checkout->get('data.products'))->firstWhere('product_type', Enrollment::class)['tax_id']);
+        $this->assertEquals(120, $checkout->get('data.payments.0.value'));
+
+        $checkout
+            ->set('data.payments.0.payment_method', $this->paymentMethod->code)
+            ->set('data.payments.0.value', 120.01)
+            ->call('submit')
+            ->assertHasErrors(['data.payments']);
+
+        $checkout
+            ->set('data.payments.0.value', 120)
+            ->call('submit')
+            ->assertHasNoErrors();
+
+        $invoice = Invoice::sole();
+        $this->assertDatabaseHas('invoice_details', ['invoice_id' => $invoice->id, 'product_type' => Enrollment::class, 'price' => 10000, 'tax_name' => 'VAT', 'tax_rate' => 20]);
+        $this->assertSame(120.0, $invoice->totalPrice());
+        $this->assertSame(Invoice::STATUS_PAID, $invoice->status);
+        $this->assertSame(2, $this->enrollment->fresh()->status_id);
+    }
+
+    public function test_a_discount_applies_to_the_whole_line_and_keeps_its_tax(): void
+    {
+        $vat = Tax::factory()->create(['name' => 'VAT', 'value' => 10, 'default' => false]);
+        $discount = Discount::factory()->create(['name' => 'Sibling', 'value' => 10]);
+
+        $checkout = $this->checkout(payment: 0)
+            ->set('data.products', ['line' => $this->line(['quantity' => 2, 'tax_id' => $vat->id])])
+            ->callAction(TestAction::make('addDiscount')->schemaComponent('products', schema: 'form')->arguments(['item' => 'line']), ['discount_id' => $discount->id]);
+
+        $discountLine = collect($checkout->get('data.products'))->firstWhere('product_type', Discount::class);
+        $this->assertEquals(-20, $discountLine['price']);
+        $this->assertSame($vat->id, $discountLine['tax_id']);
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Invoices\RelationManagers;
 
+use App\Models\InvoiceDetail;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -40,6 +41,9 @@ class InvoiceDetailsRelationManager extends RelationManager
                 TextColumn::make('price')
                     ->label(__('Unit Price'))
                     ->money(config('academico.currency_code', 'USD')),
+                TextColumn::make('tax_rate')
+                    ->label(__('Tax'))
+                    ->state(fn (InvoiceDetail $record): string => $record->hasTax() ? $record->tax_name.' '.(float) $record->tax_rate.' %' : '-'),
                 TextColumn::make('comment')
                     ->label(__('Comment'))
                     ->toggleable(isToggledHiddenByDefault: true),

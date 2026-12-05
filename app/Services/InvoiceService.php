@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\Comment;
-use App\Models\Enrollment;
 use App\Models\Invoice;
 use App\Models\InvoiceDetail;
 use Illuminate\Support\Number;
@@ -11,7 +10,8 @@ use Illuminate\Support\Traits\Localizable;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
- * Invoices as PDF files, in the institution's language.
+ * Invoices as PDF files, in the institution's language. The PDF only shows what the invoice kept when it was
+ * issued, so that printing it again gives the same document.
  */
 class InvoiceService
 {
@@ -41,13 +41,20 @@ class InvoiceService
                     __('Email') => $invoice->client_email,
                 ]),
             ],
+            'hasTaxes' => $invoice->hasTaxes(),
             'items' => $invoice->invoiceDetails->map(fn (InvoiceDetail $detail): array => [
                 'title' => $detail->product_name,
-                'description' => $this->description($detail),
+                'description' => array_values(array_filter([$detail->comment])),
                 'quantity' => Number::format((float) $detail->quantity, maxPrecision: 2, locale: app()->getLocale()),
                 'price' => $this->formatAmount($detail->price),
-                'total' => $this->formatAmount($detail->quantity * $detail->price),
+                'tax' => $detail->hasTax() ? $this->formatRate((float) $detail->tax_rate) : '',
+                'total' => $this->formatAmount($detail->subtotalInCents() / 100),
             ])->values()->all(),
+            'subtotal' => $this->formatAmount($invoice->subtotalInCents() / 100),
+            'taxes' => array_map(fn (array $tax): array => [
+                'label' => $tax['name'].' '.$this->formatRate($tax['rate']),
+                'amount' => $this->formatAmount($tax['amount'] / 100),
+            ], $invoice->taxBreakdown()),
             'total' => $this->formatAmount($invoice->totalPrice()),
             'notes' => array_values(array_filter([
                 $invoice->invoiceType?->notes,
@@ -67,21 +74,9 @@ class InvoiceService
         return (string) ($invoice->invoice_reference ?? $invoice->id);
     }
 
-    /**
-     * The course details of an enrollment line, and the comment of the line.
-     *
-     * @return list<string>
-     */
-    private function description(InvoiceDetail $detail): array
+    private function formatRate(float $rate): string
     {
-        $course = $detail->product instanceof Enrollment ? $detail->product->course : null;
-
-        return array_values(array_filter([
-            $course?->name ? __('Course').': '.$course->name : null,
-            $course?->period?->name ? __('Period').': '.$course->period->name : null,
-            $course?->level?->name ? __('Level').': '.$course->level->name : null,
-            $detail->comment,
-        ]));
+        return Number::format($rate, maxPrecision: 2, locale: app()->getLocale()).' %';
     }
 
     private function formatAmount(int|float|string|null $amount): string

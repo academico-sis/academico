@@ -13,9 +13,11 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
@@ -61,6 +63,9 @@ class TaxResource extends Resource
                     ->minValue(0)
                     ->maxValue(100)
                     ->suffix('%'),
+                Toggle::make('default')
+                    ->label(__('Default'))
+                    ->helperText(__('Applied to each line of the cart at checkout. Prices are given before tax.')),
             ]);
     }
 
@@ -76,6 +81,9 @@ class TaxResource extends Resource
                     ->label(__('Value'))
                     ->suffix('%')
                     ->sortable(),
+                IconColumn::make('default')
+                    ->label(__('Default'))
+                    ->boolean(),
             ])
             ->filters([
                 //

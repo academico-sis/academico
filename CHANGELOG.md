@@ -15,6 +15,7 @@ Invoicing is made more reliable: invoices get a status, are kept as issued and c
 - Changing the status of an invoiced enrollment to *Canceled* or *Refund* offers to cancel its invoices too (on by default).
 - *Add a payment* on the enrollment page, for users who can edit invoices, while its invoice is not paid in full. Payments can also be added from the invoice page, which no longer needs the edit page.
 - New institutions get a default invoice type, *FAC*: the checkout could not be used without one.
+- Taxes are a rate on each invoice line, with the name of the tax. Prices are given before tax; a line without tax costs its price. At checkout, each line gets the default tax, which can be changed, and the cart shows the tax it includes. Invoices show their totals before tax, each tax and the total with tax, on their page and on their PDF, and payments are checked against the total with tax. Taxes can be marked as default in *Settings > Taxes*.
 - Two permissions: `invoices.view` (invoices, payments and their PDF) and `invoices.edit` (checkout, payments, cancellation). Administrators and secretaries have both. A migration gives them to the administrators and to the roles that could check out, which used to follow `enrollments.edit`, so that nobody loses access; the invoices and payments, until now for administrators only, are also shown to these roles.
 - The *Enrollments can be marked as paid by hand* setting, in *Settings > Invoicing* (on by default). Off, enrollments become paid only through the payments of their invoices.
 
@@ -28,11 +29,16 @@ Invoicing is made more reliable: invoices get a status, are kept as issued and c
 - The reference of an invoice is given when it is issued, and kept: switching to manual numbering, or renaming an invoice type, no longer changes the references of existing invoices. A migration stores the reference that each invoice showed until now. With automatic numbering, the year of the reference is the year of the invoice date instead of the day it was entered, and two checkouts saved at the same time can no longer get the same number.
 - Invoices are kept as issued: their lines, client, type, number and date can no longer be changed. To correct an invoice, cancel it and check out the enrollment again.
 - An enrollment that is on an invoice can no longer be deleted, and deleting an enrollment no longer deletes invoice lines.
+- Taxes used to be separate lines, computed once when the checkout opened, on the price of the enrollment only. A migration sets the tax rate of existing lines to 0, since it was never applied: their totals do not change.
+- Discounts at checkout apply to the whole line (price times quantity), and keep the tax of the line.
+- The invoice PDF no longer shows the course, period and level of the enrollment, which were read when the PDF was printed and changed with the enrollment: lines show what the invoice kept.
 - The administrator account created by the seeders is now `admin@academico.test` (password `secret`), like the other sample accounts, instead of a personal address. Databases seeded before keep their account and its address.
 
 ### Removed
 
 - Deleting invoices, and the *Invoices can be deleted* setting: deleting an invoice left its enrollment paid, lost its payments and gave its number to the next invoice. Cancel the invoice instead.
+- The *Add tax* action of the checkout: taxes are chosen on each line.
+- The final price of invoice lines (`final_price`), a copy of their price that nothing read: a migration drops the column.
 - Unused payment helpers of enrollments: `markAsPaid()`, `markAsUnpaid()`, `isPaid()`, and the balance and total paid of an enrollment.
 - Price categories: the prices B and C of courses, the category of students and the *Price categories* setting, made for a single institution. When the setting was on, a migration stores the price of the student's category on each enrollment that followed it, so that its price does not change.
 
