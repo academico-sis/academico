@@ -7,15 +7,10 @@ use App\Models\Book;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Event;
-use App\Models\Invoice;
-use App\Models\InvoiceDetail;
-use App\Models\InvoiceType;
-use App\Models\Payment;
 use App\Models\Result;
 use App\Models\ResultType;
 use App\Models\Student;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Symfony\Component\HttpKernel\Exception\HttpException;
 use Tests\TestCase;
 
 class EnrollmentBusinessLogicTest extends TestCase
@@ -38,20 +33,6 @@ class EnrollmentBusinessLogicTest extends TestCase
             ['id' => 3, 'name' => json_encode(['fr' => 'Absent - Justified'])],
             ['id' => 4, 'name' => json_encode(['fr' => 'Absent - Unjustified'])],
         ]);
-    }
-
-    public function test_is_paid_returns_true_for_status_2(): void
-    {
-        $enrollment = Enrollment::factory()->create(['status_id' => 2]);
-
-        $this->assertTrue($enrollment->isPaid());
-    }
-
-    public function test_is_paid_returns_false_for_status_1(): void
-    {
-        $enrollment = Enrollment::factory()->create(['status_id' => 1]);
-
-        $this->assertFalse($enrollment->isPaid());
     }
 
     public function test_noresult_scope_returns_enrollments_without_result(): void
@@ -158,71 +139,6 @@ class EnrollmentBusinessLogicTest extends TestCase
         ]);
 
         $this->assertEquals(150, $enrollment->price);
-    }
-
-    public function test_balance_computes_total_minus_paid(): void
-    {
-        config()->set('invoicing.invoices_contain_enrollments_only', true);
-
-        $course = Course::factory()->create(['price' => 100]);
-        $enrollment = Enrollment::factory()->create([
-            'course_id' => $course->id,
-            'total_price' => 100,
-        ]);
-
-        $invoiceType = InvoiceType::factory()->create();
-        $invoice = Invoice::factory()->create(['invoice_type_id' => $invoiceType->id]);
-        InvoiceDetail::create([
-            'invoice_id' => $invoice->id,
-            'product_name' => 'Enrollment',
-            'product_code' => 'E',
-            'product_id' => $enrollment->id,
-            'product_type' => Enrollment::class,
-            'price' => 100,
-        ]);
-        Payment::factory()->create(['invoice_id' => $invoice->id, 'value' => 60]);
-
-        $balance = $enrollment->fresh()->balance;
-
-        $this->assertEquals(100 - 60, $balance);
-    }
-
-    public function test_balance_aborts_when_config_disabled(): void
-    {
-        config()->set('invoicing.invoices_contain_enrollments_only', false);
-
-        $enrollment = Enrollment::factory()->create();
-
-        $this->expectException(HttpException::class);
-        $enrollment->balance;
-    }
-
-    public function test_total_paid_price_sums_invoice_payments(): void
-    {
-        $enrollment = Enrollment::factory()->create();
-        $invoiceType = InvoiceType::factory()->create();
-
-        $invoice = Invoice::factory()->create(['invoice_type_id' => $invoiceType->id]);
-        InvoiceDetail::create([
-            'invoice_id' => $invoice->id,
-            'product_name' => 'Enrollment',
-            'product_code' => 'E',
-            'product_id' => $enrollment->id,
-            'product_type' => Enrollment::class,
-            'price' => 100,
-        ]);
-
-        Payment::factory()->create(['invoice_id' => $invoice->id, 'value' => 40]);
-        Payment::factory()->create(['invoice_id' => $invoice->id, 'value' => 30]);
-
-        $this->assertEquals(70, $enrollment->fresh()->total_paid_price);
-    }
-
-    public function test_total_paid_price_returns_zero_with_no_invoices(): void
-    {
-        $enrollment = Enrollment::factory()->create();
-
-        $this->assertEquals(0, $enrollment->total_paid_price);
     }
 
     public function test_has_book_for_course_returns_ok(): void

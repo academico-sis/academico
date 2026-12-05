@@ -33,6 +33,7 @@ Invoicing is made more reliable: invoices get a status, are kept as issued and c
 ### Removed
 
 - Deleting invoices, and the *Invoices can be deleted* setting: deleting an invoice left its enrollment paid, lost its payments and gave its number to the next invoice. Cancel the invoice instead.
+- Unused payment helpers of enrollments: `markAsPaid()`, `markAsUnpaid()`, `isPaid()`, and the balance and total paid of an enrollment.
 - Price categories: the prices B and C of courses, the category of students and the *Price categories* setting, made for a single institution. When the setting was on, a migration stores the price of the student's category on each enrollment that followed it, so that its price does not change.
 
 ## [4.2.0] - 2026-12-05

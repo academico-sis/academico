@@ -129,14 +129,14 @@ class EnrollmentFeatureTest extends TestCase
         $enrollment->save();
 
         // Mark parent as paid
-        $enrollment->markAsPaid();
+        $enrollment->update(['status_id' => 2]);
 
         $childEnrollment = Enrollment::where('parent_id', $enrollment->id)->first();
         $this->assertNotNull($childEnrollment);
         $this->assertEquals(2, $childEnrollment->status_id);
     }
 
-    public function test_enrollment_mark_as_unpaid_cascades(): void
+    public function test_marking_an_enrollment_as_unpaid_cascades_to_its_modules(): void
     {
         $originalCourse = Course::factory()->create();
         $newParentCourse = Course::factory()->create();
@@ -156,7 +156,7 @@ class EnrollmentFeatureTest extends TestCase
         $enrollment->unsetRelation('course');
         $enrollment->save();
 
-        $enrollment->markAsUnpaid();
+        $enrollment->update(['status_id' => 1]);
 
         $this->assertEquals(1, $enrollment->fresh()->status_id);
 

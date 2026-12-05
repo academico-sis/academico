@@ -64,7 +64,7 @@ See [Invoicing and payments](features/invoicing.md).
 | Show invoices and payments | Shows the invoices and payments in the *Accounting* menu. Checkout is available either way. |
 | Invoice numbering | *Automatic*: numbered by invoice type and year, such as `FA26-7`. *Manual*: the receipt number entered at checkout. |
 | Add the course books to the cart at checkout | The books of the course are added to the cart (on by default). |
-| Invoices only contain enrollments | Hides the *Add fee* field at checkout, and lets Academico compute the balance of each enrollment. |
+| Invoices only contain enrollments | Hides the *Add fee* field at checkout. |
 | Allow payments without a payment method | The payment method becomes optional at checkout. |
 | Enrollments can be marked as paid by hand | Staff can give the *Paid* status from the enrollment page (on by default). Off, enrollments become paid only through the payments of their invoices. |
 | Collapse the invoice data at checkout | The client details are folded at checkout, to save a step. |
