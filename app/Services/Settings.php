@@ -49,6 +49,7 @@ class Settings
         'invoicing.accounting_enabled',
         'invoicing.invoice_numbering',
         'invoicing.allow_empty_payment_methods',
+        'invoicing.enrollments_can_be_marked_as_paid_by_hand',
         'invoicing.skip_invoice_data_step',
         'invoicing.add_books_to_invoices',
         'invoicing.invoices_contain_enrollments_only',

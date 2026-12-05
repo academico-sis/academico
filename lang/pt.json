@@ -893,5 +893,8 @@
     "Add a payment": "Adicionar um pagamento",
     "The payment is recorded on the invoice :reference.": "O pagamento é registado na fatura :reference.",
     "Also cancel the invoices of the enrollment": "Cancelar também as faturas da matrícula",
-    "Their payments are kept. Turn this off to keep the invoices, for example when the school keeps what was paid.": "Os seus pagamentos são mantidos. Desative esta opção para manter as faturas, por exemplo quando a escola fica com o que foi pago."
+    "Their payments are kept. Turn this off to keep the invoices, for example when the school keeps what was paid.": "Os seus pagamentos são mantidos. Desative esta opção para manter as faturas, por exemplo quando a escola fica com o que foi pago.",
+    "Enrollments are marked as paid by their payments.": "As matrículas passam a pagas através dos seus pagamentos.",
+    "Enrollments can be marked as paid by hand": "As matrículas podem ser marcadas como pagas manualmente",
+    "When this is off, enrollments become paid only through the payments of their invoices.": "Quando desativado, as matrículas só passam a pagas através dos pagamentos das suas faturas."
 }

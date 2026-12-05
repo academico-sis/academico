@@ -16,6 +16,7 @@ Invoicing is made more reliable: invoices get a status, are kept as issued and c
 - *Add a payment* on the enrollment page, for users who can edit invoices, while its invoice is not paid in full. Payments can also be added from the invoice page, which no longer needs the edit page.
 - New institutions get a default invoice type, *FAC*: the checkout could not be used without one.
 - Two permissions: `invoices.view` (invoices, payments and their PDF) and `invoices.edit` (checkout, payments, cancellation). Administrators and secretaries have both. A migration gives them to the administrators and to the roles that could check out, which used to follow `enrollments.edit`, so that nobody loses access; the invoices and payments, until now for administrators only, are also shown to these roles.
+- The *Enrollments can be marked as paid by hand* setting, in *Settings > Invoicing* (on by default). Off, enrollments become paid only through the payments of their invoices.
 
 ### Changed
 

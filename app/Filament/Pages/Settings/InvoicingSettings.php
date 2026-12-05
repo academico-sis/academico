@@ -40,6 +40,9 @@ class InvoicingSettings extends SettingsPage
                         ->label(__('Invoices only contain enrollments')),
                     Toggle::make('invoicing.allow_empty_payment_methods')
                         ->label(__('Allow payments without a payment method')),
+                    Toggle::make('invoicing.enrollments_can_be_marked_as_paid_by_hand')
+                        ->label(__('Enrollments can be marked as paid by hand'))
+                        ->helperText(__('When this is off, enrollments become paid only through the payments of their invoices.')),
                     Toggle::make('invoicing.skip_invoice_data_step')
                         ->label(__('Collapse the invoice data at checkout')),
                     Textarea::make('invoicing.invoice_footer')

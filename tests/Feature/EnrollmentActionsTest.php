@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Filament\Resources\Courses\Pages\CourseEnrollments;
 use App\Filament\Resources\Enrollments\Pages\ChangeEnrollmentCourse;
+use App\Filament\Resources\Enrollments\Pages\ViewEnrollment;
 use App\Filament\Resources\Students\Pages\EnrollStudent;
 use App\Models\Course;
 use App\Models\Enrollment;
@@ -120,5 +121,29 @@ class EnrollmentActionsTest extends TestCase
             ->callAction(TestAction::make('select')->table($openCourse));
 
         $this->assertEquals($openCourse->id, $enrollment->fresh()->course_id);
+    }
+
+    public function test_enrollments_can_be_marked_as_paid_by_hand_unless_the_settings_forbid_it(): void
+    {
+        $enrollment = Enrollment::find(Student::factory()->create()->enroll($this->createCourse()));
+
+        config(['invoicing.enrollments_can_be_marked_as_paid_by_hand' => false]);
+
+        Livewire::test(ViewEnrollment::class, ['record' => $enrollment->id])
+            ->callAction('edit_status', ['status_id' => 2])
+            ->assertHasFormErrors(['status_id']);
+        $this->assertSame(1, $enrollment->fresh()->status_id);
+
+        Livewire::test(ViewEnrollment::class, ['record' => $enrollment->id])
+            ->callAction('edit_status', ['status_id' => 3])
+            ->assertHasNoFormErrors();
+        $this->assertSame(3, $enrollment->fresh()->status_id);
+
+        config(['invoicing.enrollments_can_be_marked_as_paid_by_hand' => true]);
+
+        Livewire::test(ViewEnrollment::class, ['record' => $enrollment->id])
+            ->callAction('edit_status', ['status_id' => 2])
+            ->assertHasNoFormErrors();
+        $this->assertSame(2, $enrollment->fresh()->status_id);
     }
 }
