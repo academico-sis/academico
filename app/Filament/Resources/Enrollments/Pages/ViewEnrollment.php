@@ -52,13 +52,13 @@ class ViewEnrollment extends ViewRecord
                 ->icon('heroicon-o-shopping-cart')
                 ->color('success')
                 ->url(CheckoutPage::getUrl(['enrollment_id' => $this->record->id]))
-                ->visible(fn (): bool => $this->record->canBeCheckedOut() && (bool) auth()->user()?->can('enrollments.edit')),
+                ->visible(fn (): bool => $this->record->canBeCheckedOut() && (bool) auth()->user()?->can('invoices.edit')),
 
             Action::make('add_payment')
                 ->label(__('Add a payment'))
                 ->icon('heroicon-o-banknotes')
                 ->color('success')
-                ->visible(fn (): bool => $this->record->openInvoice() !== null && (bool) auth()->user()?->can('enrollments.edit'))
+                ->visible(fn (): bool => $this->record->openInvoice() !== null && (bool) auth()->user()?->can('invoices.edit'))
                 ->modalDescription(fn (): string => __('The payment is recorded on the invoice :reference.', ['reference' => (string) $this->record->openInvoice()?->invoice_reference]))
                 ->fillForm(fn (): array => [
                     'value' => max(0, (int) $this->record->openInvoice()?->remainingInCents()) / 100,
@@ -110,13 +110,16 @@ class ViewEnrollment extends ViewRecord
                         ->label(__('Also cancel the invoices of the enrollment'))
                         ->helperText(__('Their payments are kept. Turn this off to keep the invoices, for example when the school keeps what was paid.'))
                         ->visible(fn (Get $get): bool => in_array((int) $get('status_id'), self::STATUSES_THAT_CANCEL_INVOICES, true)
+                            && (bool) auth()->user()?->can('invoices.edit')
                             && $this->record->activeInvoices()->isNotEmpty()),
                 ])
                 ->action(function (array $data) {
                     DB::transaction(function () use ($data): void {
                         $this->record->update(['status_id' => $data['status_id']]);
 
-                        if (in_array((int) $data['status_id'], self::STATUSES_THAT_CANCEL_INVOICES, true) && ($data['cancel_invoices'] ?? false)) {
+                        if (in_array((int) $data['status_id'], self::STATUSES_THAT_CANCEL_INVOICES, true)
+                            && ($data['cancel_invoices'] ?? false)
+                            && auth()->user()?->can('invoices.edit')) {
                             $this->record->cancelInvoices();
                         }
                     });
@@ -259,6 +262,7 @@ class ViewEnrollment extends ViewRecord
                                     ->tabs([
                                         Tab::make(__('Invoices'))
                                             ->icon('heroicon-o-document-text')
+                                            ->visible(fn (): bool => (bool) auth()->user()?->can('invoices.view'))
                                             ->schema([
                                                 Placeholder::make('invoices_list')
                                                     ->label(__('Invoices'))

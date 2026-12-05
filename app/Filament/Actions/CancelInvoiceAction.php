@@ -29,7 +29,7 @@ class CancelInvoiceAction extends Action
             ->requiresConfirmation()
             ->modalHeading(__('Cancel the invoice?'))
             ->modalDescription(__('A canceled invoice is kept, with its number and its payments, but nothing is owed on it any more. This cannot be undone. To correct an invoice, cancel it, then check out the enrollment again.'))
-            ->visible(fn (Invoice $record): bool => ! $record->isCancelled())
+            ->visible(fn (Invoice $record): bool => ! $record->isCancelled() && (bool) auth()->user()?->can('invoices.edit'))
             ->schema(fn (Invoice $record): array => $record->enrollments()->exists() ? [
                 Select::make('enrollment_status_id')
                     ->label(__('New status of the enrollment'))

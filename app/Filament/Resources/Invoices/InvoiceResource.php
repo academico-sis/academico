@@ -38,7 +38,7 @@ class InvoiceResource extends Resource
 
     public static function canAccess(): bool
     {
-        return auth()->user()?->hasRole('admin') ?? false;
+        return auth()->user()?->can('invoices.view') ?? false;
     }
 
     /** Invoices are kept as issued: they are canceled rather than changed or deleted */

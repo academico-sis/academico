@@ -26,7 +26,7 @@ class PaymentResource extends Resource
 
     public static function canAccess(): bool
     {
-        return (auth()->user()?->hasRole('admin') ?? false)
+        return (auth()->user()?->can('invoices.view') ?? false)
             && (bool) config('invoicing.accounting_enabled');
     }
 
@@ -118,7 +118,8 @@ class PaymentResource extends Resource
             ])
             ->toolbarActions([
                 BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()
+                        ->visible(fn (): bool => (bool) auth()->user()?->can('invoices.edit')),
                 ]),
             ]);
     }

@@ -51,7 +51,7 @@ class CheckoutPage extends Page
 
     public static function canAccess(): bool
     {
-        return auth()->user()?->can('enrollments.edit') ?? false;
+        return auth()->user()?->can('invoices.edit') ?? false;
     }
 
     public static function shouldRegisterNavigation(): bool

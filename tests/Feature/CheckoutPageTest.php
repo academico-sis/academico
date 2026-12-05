@@ -72,8 +72,10 @@ class CheckoutPageTest extends TestCase
 
         Permission::findOrCreate('enrollments.edit', 'web');
         Permission::findOrCreate('enrollments.view', 'web');
+        Permission::findOrCreate('invoices.edit', 'web');
+        Permission::findOrCreate('invoices.view', 'web');
         $role = Role::findOrCreate('admin', 'web');
-        $role->givePermissionTo(['enrollments.edit', 'enrollments.view']);
+        $role->givePermissionTo(['enrollments.edit', 'enrollments.view', 'invoices.edit', 'invoices.view']);
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         $admin = User::factory()->create();

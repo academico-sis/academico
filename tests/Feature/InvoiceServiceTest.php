@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
 use Illuminate\Testing\TestResponse;
 use Livewire\Livewire;
-use Spatie\Permission\Models\Role;
+use Spatie\Permission\Models\Permission;
 use Tests\TestCase;
 
 class InvoiceServiceTest extends TestCase
@@ -194,7 +194,7 @@ class InvoiceServiceTest extends TestCase
     {
         $invoice = $this->createInvoice();
         $this->addLine($invoice);
-        $this->actingAs(User::factory()->create()->assignRole(Role::findOrCreate('admin', 'web')));
+        $this->actingAs(User::factory()->create()->givePermissionTo(Permission::findOrCreate('invoices.view', 'web')));
 
         Livewire::test(ViewInvoice::class, ['record' => $invoice->id])
             ->callAction('download_pdf')
