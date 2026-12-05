@@ -40,6 +40,7 @@ Invoicing is made more reliable: invoices get a status, are kept as issued and c
 - The *Add tax* action of the checkout: taxes are chosen on each line.
 - The final price of invoice lines (`final_price`), a copy of their price that nothing read: a migration drops the column.
 - Unused payment helpers of enrollments: `markAsPaid()`, `markAsUnpaid()`, `isPaid()`, and the balance and total paid of an enrollment.
+- The unused `has_book_for_course` attribute of enrollments.
 - Price categories: the prices B and C of courses, the category of students and the *Price categories* setting, made for a single institution. When the setting was on, a migration stores the price of the student's category on each enrollment that followed it, so that its price does not change.
 
 ## [4.2.0] - 2026-12-05

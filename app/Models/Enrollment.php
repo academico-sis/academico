@@ -318,25 +318,6 @@ class Enrollment extends Model implements InvoiceableModel
             || $this->childrenEnrollments()->whereHas('invoiceDetails')->exists();
     }
 
-    public function getHasBookForCourseAttribute()
-    {
-        if ($this->course->books->count() > 0) {
-            foreach ($this->course->books as $book) {
-                // if the student doesn't have one of the course books
-                if ($this->student->books->where('id', $book->id)->count() == 0) {
-                    return false;
-                }
-
-                // if one book is expired
-                if ($this->student && $this->student->books->where('id', $book->id)->filter(fn ($book) => $book->pivot->expiry_date == null || $book->pivot->expiry_date > Carbon::now())->count() == 0) {
-                    return 'EXP';
-                }
-            }
-
-            return 'OK';
-        }
-    }
-
     public function price(): Attribute
     {
         return Attribute::make(
