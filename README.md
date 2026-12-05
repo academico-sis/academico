@@ -110,11 +110,18 @@ docker compose down          # Stop containers (data is preserved in Docker volu
 docker compose down -v       # Stop containers and delete the database and dependency volumes
 ```
 
+## Reporting bugs and asking questions
+
+- **You have found a bug and can describe it**: [open an issue](https://github.com/academico-sis/academico/issues/new/choose) with the bug report form. Say what happened and what you expected instead, how to reproduce it, and which version you run. Search the [existing issues](https://github.com/academico-sis/academico/issues) first.
+- **You are not sure, you have a question, or something does not work and you cannot tell why**: start a [discussion](https://github.com/academico-sis/academico/discussions) instead, and the developers of the project will help you find out what is going on. This is also the right place if you cannot fill in the bug report form, for example because you cannot reproduce the problem or do not know which version you run. If the discussion uncovers a bug, it becomes an issue.
+- **You have an idea or a need**: share it in the [Ideas](https://github.com/academico-sis/academico/discussions/categories/ideas) category of the discussions.
+- **You have found a security problem**: do not post it publicly, follow the [security policy](SECURITY.md).
+
+Do not post personal data (names, emails, phone numbers of students) or secrets in issues and discussions: remove them from screenshots and logs first.
+
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to submit changes. The [documentation](docs/README.md) explains the vocabulary of the domain and the business rules behind the features, and lists open questions that make good first contributions. Notable changes are listed in [CHANGELOG.md](CHANGELOG.md). For questions and ideas, use the [Discussions](https://github.com/academico-sis/academico/discussions).
-
-To report a security problem, follow the [security policy](SECURITY.md) instead of opening a public issue.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to submit changes. The [documentation](docs/README.md) explains the vocabulary of the domain and the business rules behind the features, and lists open questions that make good first contributions. Notable changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Open source and the hosted version
 

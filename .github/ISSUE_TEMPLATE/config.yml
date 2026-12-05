@@ -1,5 +1,11 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Ask a question or get help
+    url: https://github.com/academico-sis/academico/discussions
+    about: Not sure it is a bug, or cannot fill in the bug report form? Start a discussion and the developers will help you.
+  - name: Share an idea
+    url: https://github.com/academico-sis/academico/discussions/categories/ideas
+    about: Suggest a feature or describe a need, to discuss it with the community before an issue is opened.
   - name: Report a security vulnerability
     url: https://github.com/academico-sis/academico/security/advisories/new
     about: Please report security problems privately, not in a public issue.

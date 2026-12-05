@@ -5,8 +5,12 @@ Thank you for your interest in Academico! Contributions of any kind are welcome:
 ## Reporting bugs and suggesting features
 
 - Search the [existing issues](https://github.com/academico-sis/academico/issues) first.
-- Open a new issue using the bug report or feature request form.
+- If you have found a bug and can describe it, open a new issue using the bug report form.
+- If you are not sure it is a bug, have a question, or cannot fill in the bug report form, start a [discussion](https://github.com/academico-sis/academico/discussions) instead: the developers of the project will help you find out what is going on.
+- Share ideas and needs in the [Ideas](https://github.com/academico-sis/academico/discussions/categories/ideas) category of the discussions.
 - Security problems must **not** be reported in a public issue: see [SECURITY.md](SECURITY.md).
+
+The [README](README.md#reporting-bugs-and-asking-questions) explains in more detail which one to choose.
 
 ## Understanding the domain
 
