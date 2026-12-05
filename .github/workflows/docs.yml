@@ -1,0 +1,55 @@
+name: Documentation
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - docs/**
+      - mkdocs.yml
+      - .github/workflows/docs.yml
+  pull_request:
+    paths:
+      - docs/**
+      - mkdocs.yml
+      - .github/workflows/docs.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Strict mode fails on a link to a missing page or anchor
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: 3.x
+
+      - name: Install Zensical
+        run: pip install zensical
+
+      - name: Build the documentation
+        run: zensical build --strict
+
+  # The academico-sis/www repository builds the site, with the documentation under /docs/.
+  # WWW_DISPATCH_TOKEN is a fine-grained token limited to academico-sis/www, with Contents: read and write.
+  publish:
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.event_name == 'push'
+
+    steps:
+      - name: Ask the website to publish the documentation
+        run: gh api repos/academico-sis/www/dispatches -f event_type=docs-updated
+        env:
+          GH_TOKEN: ${{ secrets.WWW_DISPATCH_TOKEN }}

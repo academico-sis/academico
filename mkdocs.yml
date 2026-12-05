@@ -1,0 +1,69 @@
+# Builds docs/ with Zensical (https://zensical.org), which reads this MkDocs configuration.
+# Preview: uvx zensical serve. The CI builds it in strict mode, and the academico-sis/www repository
+# publishes it at https://academico-sis.github.io/www/docs/.
+site_name: Academico documentation
+site_url: https://academico-sis.github.io/www/docs/
+repo_url: https://github.com/academico-sis/academico
+repo_name: academico-sis/academico
+edit_uri: edit/main/docs/
+
+nav:
+  - Home: README.md
+  - Glossary: glossary.md
+  - Who does what during a term: workflows.md
+  - Features:
+      - features/README.md
+      - Course sessions: features/course-sessions.md
+      - Enrollments: features/enrollments.md
+      - Attendance: features/attendance.md
+      - Evaluation: features/evaluation.md
+      - Invoicing and payments: features/invoicing.md
+      - Teacher leaves and hours: features/teachers.md
+      - Reports: features/reports.md
+  - Settings: settings.md
+  - Hosting:
+      - Serving several institutions: hosting/multi-tenancy.md
+      - Upgrading from a Backpack version: hosting/upgrading-from-backpack.md
+
+theme:
+  language: en
+  features:
+    - content.action.edit
+    - content.code.copy
+    - navigation.footer
+    - navigation.indexes
+    - navigation.instant
+    - navigation.path
+    - navigation.sections
+    - navigation.top
+    - navigation.tracking
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme)"
+      primary: indigo
+      toggle:
+        icon: lucide/sun-moon
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      toggle:
+        icon: lucide/sun
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      toggle:
+        icon: lucide/moon
+        name: Switch to system preference
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.highlight
+  - pymdownx.superfences

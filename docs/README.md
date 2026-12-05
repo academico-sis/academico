@@ -33,3 +33,6 @@ Every feature page ends with open questions: behaviours that are not settled, or
 - Explain *why*: the need, the rule, the edge cases and what was decided against. The code already says *how*.
 - When a pull request changes a business rule, update the page that describes it in the same pull request.
 - Write in English. Translations of the documentation may come later.
+- Link to files outside `docs/`, such as the changelog, with their full GitHub address: relative links to them work on GitHub but not on the published site.
+- Add a new page to the `nav` of [`mkdocs.yml`](https://github.com/academico-sis/academico/blob/main/mkdocs.yml), or it is published without a place in the menu.
+- Preview the site with `uvx zensical serve`. The CI builds it in strict mode, which fails on a broken link or anchor.
