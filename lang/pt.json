@@ -805,6 +805,7 @@
     "Secretary": "Secretaria",
     "Public demo": "Demonstração pública",
     "Anyone can see what you enter here. Do not enter real names, email addresses or other personal data.": "Qualquer pessoa pode ver o que você digitar aqui. Não digite nomes reais, endereços de e-mail reais nem outros dados pessoais.",
+    "The email and password of the demo accounts cannot be changed.": "O e-mail e a senha das contas de demonstração não podem ser alterados.",
     "Emails are not delivered: they all go to a public mailbox, where you can read them, for example after \":action\".": "Os e-mails não são enviados: todos chegam a uma caixa de correio pública, onde você pode lê-los, por exemplo, depois de “:action”.",
     "Open the demo mailbox": "Abrir a caixa de correio da demonstração",
     "2 days": "2 dias",

@@ -159,7 +159,10 @@ class StudentResource extends Resource
                                     ->email()
                                     ->nullable()
                                     ->maxLength(60)
-                                    ->unique(User::class, 'email', ignorable: fn (?Student $record): ?User => $record?->user),
+                                    ->unique(User::class, 'email', ignorable: fn (?Student $record): ?User => $record?->user)
+                                    ->disabled(fn (?Student $record): bool => (bool) $record?->user?->isDemoAccount())
+                                    ->dehydrated()
+                                    ->helperText(fn (?Student $record): ?string => $record?->user?->isDemoAccount() ? __('The email and password of the demo accounts cannot be changed.') : null),
                                 TextInput::make('idnumber')
                                     ->label(__('ID Number'))
                                     ->nullable(),

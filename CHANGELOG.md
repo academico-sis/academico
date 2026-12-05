@@ -21,6 +21,7 @@ The migrations fill in the status and reference of existing invoices, drop the p
 - Two permissions: `invoices.view` (invoices, payments and their PDF) and `invoices.edit` (checkout, payments, cancellation). Administrators and secretaries have both. A migration gives them to the administrators and to the roles that could check out, which used to follow `enrollments.edit`, so that nobody loses access; the invoices and payments, until now for administrators only, are also shown to these roles.
 - The *Enrollments can be marked as paid by hand* setting, in *Settings > Invoicing* (on by default). Off, enrollments become paid only through the payments of their invoices.
 - Scholarships can have a number of places per period, with a warning when they are given beyond it, and a discount, added to the cart at checkout. The list of scholarships shows how many enrollments hold each one in the current period.
+- On a public demo, the accounts listed on the login page (the `demo_accounts` setting of the demo seeder) keep their email and password, and get no password reset link, which would land in the public mailbox: a visitor could lock the others out until the next reset.
 - `DB_BUSY_TIMEOUT`, `DB_JOURNAL_MODE` and `DB_SYNCHRONOUS` set the SQLite options of the same name. With several users at once, `DB_BUSY_TIMEOUT=5000`, `DB_JOURNAL_MODE=wal` and `DB_SYNCHRONOUS=normal` avoid "database is locked" errors.
 
 ### Changed

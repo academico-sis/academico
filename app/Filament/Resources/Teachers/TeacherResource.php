@@ -78,7 +78,10 @@ class TeacherResource extends Resource
                     ->email()
                     ->required()
                     ->maxLength(255)
-                    ->unique(User::class, 'email', ignorable: fn (?Teacher $record): ?User => $record?->user),
+                    ->unique(User::class, 'email', ignorable: fn (?Teacher $record): ?User => $record?->user)
+                    ->disabled(fn (?Teacher $record): bool => (bool) $record?->user?->isDemoAccount())
+                    ->dehydrated()
+                    ->helperText(fn (?Teacher $record): ?string => $record?->user?->isDemoAccount() ? __('The email and password of the demo accounts cannot be changed.') : null),
                 TextInput::make('max_week_hours')
                     ->label(__('Max weekly hours'))
                     ->numeric()
