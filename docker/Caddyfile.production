@@ -1,0 +1,38 @@
+# Caddyfile of the production image: the default one of FrankenPHP (same environment variables, automatic
+# HTTPS when SERVER_NAME is a domain), with two safeguards for the files that users upload.
+{
+	skip_install_trust
+	{$CADDY_GLOBAL_OPTIONS}
+	frankenphp {
+		{$FRANKENPHP_CONFIG}
+	}
+}
+
+{$CADDY_EXTRA_CONFIG}
+
+{$SERVER_NAME:localhost} {
+	root {$SERVER_ROOT:public/}
+	encode zstd br gzip
+
+	# Laravel only needs its front controller. Any other PHP file, such as one that reached
+	# public/storage, is refused instead of being run.
+	@otherPhpFiles {
+		path_regexp (?i)\.php
+		not path /index.php
+	}
+	respond @otherPhpFiles 404
+
+	# Uploaded files (public/storage, or served by Laravel for the files of a tenant) never run scripts
+	# when opened directly, and are not read as another type than the one they are served with.
+	@uploadedFiles path /storage/*
+	header @uploadedFiles {
+		Content-Security-Policy "script-src 'none'"
+		X-Content-Type-Options nosniff
+	}
+
+	{$CADDY_SERVER_EXTRA_DIRECTIVES}
+
+	php_server
+}
+
+import Caddyfile.d/*.caddyfile

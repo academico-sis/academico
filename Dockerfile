@@ -75,6 +75,9 @@ RUN php artisan package:discover --ansi \
     && php artisan view:clear \
     && php artisan storage:link || true
 
+# The default Caddyfile of FrankenPHP, which only runs public/index.php and protects the uploaded files
+COPY docker/Caddyfile.production /etc/caddy/Caddyfile
+
 # Run as www-data. FrankenPHP may still listen on ports 80 and 443, and Caddy keeps its certificates in /data and /config.
 RUN setcap CAP_NET_BIND_SERVICE=+eip /usr/local/bin/frankenphp \
     && chown -R www-data:www-data /app/storage /app/bootstrap/cache /data/caddy /config/caddy
