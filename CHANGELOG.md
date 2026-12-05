@@ -52,6 +52,7 @@ The migrations fill in the status and reference of existing invoices, drop the p
 
 - Image uploads (logo, certificate signature and background, student photos) refuse SVG files, which can run scripts when opened.
 - The Docker image ships its own Caddyfile: the default one of FrankenPHP, with the same environment variables, that only runs `public/index.php`. It used to run any PHP file under `public/`, including `public/storage`, where uploaded files are served; uploaded files also get `Content-Security-Policy: script-src 'none'` and `X-Content-Type-Options: nosniff`. Installs that mount their own Caddyfile are not affected.
+- The Docker image uses the production `php.ini` of PHP. It had none, so PHP ran with its built-in defaults, which display errors (`display_errors`) and announce PHP in the response headers (`expose_php`).
 
 ## [4.2.0] - 2026-12-05
 

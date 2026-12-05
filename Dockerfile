@@ -67,6 +67,9 @@ CMD ["frankenphp", "run", "--config", "/etc/caddy/Caddyfile"]
 # Stage 5: Production image (default target)
 FROM base AS production
 
+# Without a php.ini, PHP runs with its built-in defaults, which display errors and announce PHP in the headers
+RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
+
 COPY . .
 COPY --from=vendor /app/vendor ./vendor
 COPY --from=frontend /app/public/build ./public/build
