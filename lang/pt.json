@@ -902,5 +902,11 @@
     "Applied to each line of the cart at checkout. Prices are given before tax.": "Aplicado a cada linha do carrinho na cobrança. Os preços são indicados sem impostos.",
     "Enrollments are marked as paid by their payments.": "As matrículas passam a pagas através dos seus pagamentos.",
     "Enrollments can be marked as paid by hand": "As matrículas podem ser marcadas como pagas manualmente",
-    "When this is off, enrollments become paid only through the payments of their invoices.": "Quando desativado, as matrículas só passam a pagas através dos pagamentos das suas faturas."
+    "When this is off, enrollments become paid only through the payments of their invoices.": "Quando desativado, as matrículas só passam a pagas através dos pagamentos das suas faturas.",
+    "Places per period": "Vagas por período",
+    "Leave empty for no limit. Staff are warned when they give the scholarship beyond its places.": "Deixe vazio para não limitar. É mostrado um aviso se a bolsa for atribuída além das suas vagas.",
+    "Added to the cart when an enrollment with this scholarship is checked out.": "Adicionado ao carrinho na cobrança de uma matrícula que tem esta bolsa.",
+    "Enrollments in the current period": "Matrículas do período atual",
+    "All the places of this scholarship are taken": "Todas as vagas desta bolsa estão ocupadas",
+    ":count enrollments have the scholarship :name in this period, for :places places.": ":count matrículas têm a bolsa :name neste período, para :places vagas."
 }

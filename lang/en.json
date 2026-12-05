@@ -902,5 +902,11 @@
     "Applied to each line of the cart at checkout. Prices are given before tax.": "Applied to each line of the cart at checkout. Prices are given before tax.",
     "Enrollments are marked as paid by their payments.": "Enrollments are marked as paid by their payments.",
     "Enrollments can be marked as paid by hand": "Enrollments can be marked as paid by hand",
-    "When this is off, enrollments become paid only through the payments of their invoices.": "When this is off, enrollments become paid only through the payments of their invoices."
+    "When this is off, enrollments become paid only through the payments of their invoices.": "When this is off, enrollments become paid only through the payments of their invoices.",
+    "Places per period": "Places per period",
+    "Leave empty for no limit. Staff are warned when they give the scholarship beyond its places.": "Leave empty for no limit. Staff are warned when they give the scholarship beyond its places.",
+    "Added to the cart when an enrollment with this scholarship is checked out.": "Added to the cart when an enrollment with this scholarship is checked out.",
+    "Enrollments in the current period": "Enrollments in the current period",
+    "All the places of this scholarship are taken": "All the places of this scholarship are taken",
+    ":count enrollments have the scholarship :name in this period, for :places places.": ":count enrollments have the scholarship :name in this period, for :places places."
 }

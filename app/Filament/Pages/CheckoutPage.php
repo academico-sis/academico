@@ -96,6 +96,14 @@ class CheckoutPage extends Page
                     $this->enrollment->total_price ?? $this->enrollment->course->price ?? 0,
                 );
 
+                // Add the discounts of the scholarships of the enrollment, on the enrollment line
+                $enrollmentLine = end($products);
+                foreach ($this->enrollment->scholarships()->with('discount')->get() as $scholarship) {
+                    if ($scholarship->discount) {
+                        $products[] = $this->discountLine($scholarship->discount, $enrollmentLine);
+                    }
+                }
+
                 // Add books if configured
                 if (config('invoicing.add_books_to_invoices')) {
                     foreach ($this->enrollment->course->books as $book) {
@@ -220,15 +228,8 @@ class CheckoutPage extends Page
                                                         return;
                                                     }
 
-                                                    // the discount applies to the whole line, and is taxed like it
                                                     $items = $component->getRawState();
-                                                    $item = $items[$arguments['item']] ?? [];
-                                                    $lineTotal = (float) ($item['price'] ?? 0) * (float) ($item['quantity'] ?? 1);
-
-                                                    $items[] = [
-                                                        ...$this->productLine($discount->name, null, Discount::class, $discount->id, -round($lineTotal * $discount->value / 100, 2)),
-                                                        'tax_id' => $item['tax_id'] ?? null,
-                                                    ];
+                                                    $items[] = $this->discountLine($discount, $items[$arguments['item']] ?? []);
 
                                                     $component->rawState($items);
                                                 }),
@@ -389,6 +390,22 @@ class CheckoutPage extends Page
             'quantity' => 1,
             'tax_id' => $this->taxes()->firstWhere('default', true)?->id,
             'comment' => '',
+        ];
+    }
+
+    /**
+     * A discount on a line of the cart: it applies to the whole line (price times quantity), and is taxed like it.
+     *
+     * @param  array<string, mixed>  $item
+     * @return array<string, mixed>
+     */
+    protected function discountLine(Discount $discount, array $item): array
+    {
+        $lineTotal = (float) ($item['price'] ?? 0) * (float) ($item['quantity'] ?? 1);
+
+        return [
+            ...$this->productLine($discount->name, null, Discount::class, $discount->id, -round($lineTotal * $discount->value / 100, 2)),
+            'tax_id' => $item['tax_id'] ?? null,
         ];
     }
 
