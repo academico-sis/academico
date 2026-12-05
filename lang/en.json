@@ -891,5 +891,6 @@
     "Your course export has completed and :count rows exported.": "Your course export has completed and :count rows exported.",
     "Your enrollment export has completed and :count rows exported.": "Your enrollment export has completed and :count rows exported.",
     "Your student export has completed and :count rows exported.": "Your student export has completed and :count rows exported.",
-    "new": "new"
+    "new": "new",
+    "Choose a result before writing a comment": "Choose a result before writing a comment"
 }

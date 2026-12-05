@@ -18,6 +18,7 @@ use App\Models\User;
 use App\Models\Year;
 use App\Services\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -232,16 +233,47 @@ class SkillEvaluationPageTest extends TestCase
         ]);
     }
 
-    public function test_save_comment_creates_comment(): void
+    public function test_save_comment_adds_the_comment_to_the_result(): void
     {
-        $resultType = ResultType::factory()->create();
+        $result = Result::create([
+            'enrollment_id' => $this->enrollment->id,
+            'result_type_id' => ResultType::factory()->create()->id,
+        ]);
 
         Livewire::withQueryParams(['courseId' => $this->course->id])->test(SkillEvaluationPage::class)
             ->call('saveComment', $this->enrollment->id, 'Great progress');
 
-        $result = Result::where('enrollment_id', $this->enrollment->id)->first();
-        $this->assertNotNull($result);
-        $this->assertEquals('Great progress', $result->comments()->first()->body);
+        $this->assertSame('Great progress', $result->comments()->sole()->body);
+    }
+
+    public function test_save_comment_without_result_gives_no_result_and_sends_no_email(): void
+    {
+        Mail::fake();
+        config()->set('academico.send_emails_for_results', true);
+        ResultType::factory()->create();
+
+        Livewire::withQueryParams(['courseId' => $this->course->id])->test(SkillEvaluationPage::class)
+            ->call('saveComment', $this->enrollment->id, 'Great progress')
+            ->assertNotified(__('Choose a result before writing a comment'));
+
+        $this->assertDatabaseMissing('results', ['enrollment_id' => $this->enrollment->id]);
+        $this->assertDatabaseMissing('comments', ['body' => 'Great progress']);
+        Mail::assertNothingQueued();
+    }
+
+    public function test_removing_the_result_deletes_its_comment(): void
+    {
+        $result = Result::create([
+            'enrollment_id' => $this->enrollment->id,
+            'result_type_id' => ResultType::factory()->create()->id,
+        ]);
+        $comment = $result->comments()->create(['body' => 'Old comment']);
+
+        Livewire::withQueryParams(['courseId' => $this->course->id])->test(SkillEvaluationPage::class)
+            ->call('saveResult', $this->enrollment->id, '')
+            ->assertSet("comments.{$this->enrollment->id}", '');
+
+        $this->assertModelMissing($comment);
     }
 
     public function test_save_comment_with_empty_string_deletes_comment(): void

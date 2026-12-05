@@ -101,8 +101,8 @@
                         rows="2"
                         wire:change="saveComment({{ $selectedEnrollmentId }}, $event.target.value)"
                         class="w-full text-xs rounded-md border-gray-300 shadow-sm focus:border-primary-500 focus:ring-primary-500 dark:border-gray-600 dark:bg-gray-700 dark:text-white"
-                        placeholder="{{ __('Comment') }}"
-                        @if($isReadOnly) disabled @endif
+                        placeholder="{{ ($currentResult['resultTypeId'] ?? null) ? __('Comment') : __('Choose a result before writing a comment') }}"
+                        @if($isReadOnly || ! ($currentResult['resultTypeId'] ?? null)) disabled @endif
                     >{{ $comments[$selectedEnrollmentId] ?? '' }}</textarea>
                 </div>
             </x-filament::section>
