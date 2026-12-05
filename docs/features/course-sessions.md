@@ -31,7 +31,7 @@ A course is planned once, at the start of the period: "Monday and Wednesday, 6 t
 
 ## Decisions
 
-- **Applying the changes from a chosen date, rather than to every session.** Before 4.0.0, a change of the course applied to all its sessions, including those of the past. See the 4.0.0 entry of the [changelog](../../CHANGELOG.md).
+- **Applying the changes from a chosen date, rather than to every session.** Before 4.0.0, a change of the course applied to all its sessions, including those of the past. See the 4.0.0 entry of the [changelog](https://github.com/academico-sis/academico/blob/main/CHANGELOG.md).
 - **Creating sessions without teacher on a leave day, rather than not creating them.** Before 4.0.0, no session was created on a day the teacher was on leave, so the class did not appear anywhere and no substitute could be assigned to it.
 
 ## Open questions

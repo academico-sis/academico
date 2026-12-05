@@ -18,7 +18,7 @@ From a technical standpoint, Academico is a simple application: most of its valu
 
 ## Hosting Academico
 
-The [README](../README.md#getting-started) covers the development environment and the production Docker image.
+The [README](https://github.com/academico-sis/academico/blob/main/README.md#getting-started) covers the development environment and the production Docker image.
 
 - [Serving several institutions](hosting/multi-tenancy.md): one install for several schools, each with its own database, files and domains, including a Traefik setup.
 - [Upgrading from a Backpack version](hosting/upgrading-from-backpack.md): moving a pre-2026 install to the current version.

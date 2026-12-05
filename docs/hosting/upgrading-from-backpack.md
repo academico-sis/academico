@@ -5,7 +5,7 @@ The Filament version keeps the database structure of the Backpack versions: cour
 - Features that were developed for specific institutions, such as their accounting and mailing integrations, enrollment sheets and certificate templates, are no longer part of the core application.
 - Features that nothing used anymore, or that the Filament version handles differently, are removed with their data.
 
-The **Removed** sections of the [changelog](../../CHANGELOG.md) list them, release by release, with the columns and tables that the migrations drop. Their data is deleted for good when the migrations run.
+The **Removed** sections of the [changelog](https://github.com/academico-sis/academico/blob/main/CHANGELOG.md) list them, release by release, with the columns and tables that the migrations drop. Their data is deleted for good when the migrations run.
 
 Proceed with caution when moving an old (pre-2026) Backpack install to the Filament version:
 
