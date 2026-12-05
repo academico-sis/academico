@@ -13,8 +13,9 @@ Invoicing is made more reliable: invoices get a status, are kept as issued and c
 - Invoices have a status: *Unpaid*, *Partially paid*, *Paid* or *Canceled*, shown and filterable in the list of invoices, and on the enrollment page. A migration computes the status of existing invoices from their lines and payments, and leaves the statuses of enrollments as they are.
 - *Cancel the invoice*, on the invoice page and in the list of invoices. A canceled invoice keeps its number and its payments. The action asks for the new status of the enrollment it bills (such as *Pending*, to check it out again), and keeps the current one by default.
 - Changing the status of an invoiced enrollment to *Canceled* or *Refund* offers to cancel its invoices too (on by default).
-- *Add a payment* on the enrollment page, for users who can edit enrollments, while its invoice is not paid in full. Payments can also be added from the invoice page, which no longer needs the edit page.
+- *Add a payment* on the enrollment page, for users who can edit invoices, while its invoice is not paid in full. Payments can also be added from the invoice page, which no longer needs the edit page.
 - New institutions get a default invoice type, *FAC*: the checkout could not be used without one.
+- Two permissions: `invoices.view` (invoices, payments and their PDF) and `invoices.edit` (checkout, payments, cancellation). Administrators and secretaries have both. A migration gives them to the administrators and to the roles that could check out, which used to follow `enrollments.edit`, so that nobody loses access; the invoices and payments, until now for administrators only, are also shown to these roles.
 
 ### Changed
 

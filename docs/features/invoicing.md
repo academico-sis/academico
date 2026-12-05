@@ -10,7 +10,7 @@ At the front desk, the secretary must bill a student in a minute: the course, pe
 
 ## How it works
 
-Checkout is opened from the page of a pending enrollment that has no invoice yet (or only canceled ones), by users who can edit enrollments. Enrollments in a module are invoiced with their parent course. It has three steps.
+Checkout is opened from the page of a pending enrollment that has no invoice yet (or only canceled ones), by users who can edit invoices (`invoices.edit`). Enrollments in a module are invoiced with their parent course. It has three steps.
 
 1. **Cart.** It starts with:
    - the [fees](../glossary.md#invoicing-and-payments) marked as default, such as a registration fee;
@@ -24,9 +24,9 @@ Checkout is opened from the page of a pending enrollment that has no invoice yet
 
 Everything is checked again when the checkout is saved. Saving creates the invoice, its lines and its payments, and gives the invoice its number.
 
-While the invoice is not paid in full, the enrollment page shows *Add a payment*, for users who can edit enrollments: the payment is recorded on the invoice, and is filled in with what remains to be paid.
+While the invoice is not paid in full, the enrollment page shows *Add a payment*, for users who can edit invoices: the payment is recorded on the invoice, and is filled in with what remains to be paid.
 
-Invoices and payments are listed in the *Accounting* menu, which is shown when *Show invoices and payments* is on in the settings. From an invoice, administrators can download the PDF, add, correct or remove payments, and cancel the invoice.
+Invoices and payments are listed in the *Accounting* menu, which is shown when *Show invoices and payments* is on in the settings. Users who can view invoices (`invoices.view`) see them, their payments and their PDF; users who can edit invoices (`invoices.edit`) also add, correct or remove payments, and cancel invoices. Administrators and secretaries have both permissions by default.
 
 ## Invoice statuses
 

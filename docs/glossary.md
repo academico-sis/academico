@@ -152,7 +152,7 @@ Access to the administration panel depends on roles and permissions (`spatie/lar
 : Has every permission, including the settings.
 
 **Secretary** (`secretary` role)
-: Manages enrollments and attendance, and views courses, evaluation and calendars.
+: Manages enrollments, invoices and attendance, and views courses, evaluation and calendars.
 
 **Viewer** (`viewer` role)
 : Can open the panel, with no permission on its contents unless more are given.

@@ -19,8 +19,8 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 
 /**
- * The payments of an invoice. Payments can be recorded, corrected or removed as long as the invoice is not
- * canceled, also from the invoice page, but they can never exceed what the invoice bills.
+ * The payments of an invoice. Users who can edit invoices record, correct or remove them, from the invoice page,
+ * as long as the invoice is not canceled; payments can never exceed what the invoice bills.
  */
 class PaymentsRelationManager extends RelationManager
 {
@@ -36,7 +36,7 @@ class PaymentsRelationManager extends RelationManager
         /** @var Invoice $invoice */
         $invoice = $this->getOwnerRecord();
 
-        return $invoice->isCancelled();
+        return $invoice->isCancelled() || ! auth()->user()?->can('invoices.edit');
     }
 
     public function table(Table $table): Table

@@ -10,7 +10,7 @@ The people below are those of a typical small school. In a smaller institution, 
 : Sets up the institution, the periods and the courses, follows the figures in the reports and the hours of the teachers, and decides on the exceptions. Administrators have every permission, and they are the only ones who see the settings, the reports and the HR pages by default.
 
 **The secretary** (`secretary` role)
-: The first contact of students: registers and enrolls them, takes their payments, answers questions about schedules, and checks that attendance is taken. By default, secretaries can manage enrollments and attendance, and view courses, evaluation and calendars.
+: The first contact of students: registers and enrolls them, takes their payments, answers questions about schedules, and checks that attendance is taken. By default, secretaries can manage enrollments, invoices and attendance, and view courses, evaluation and calendars.
 
 **The teacher**
 : Teaches courses, takes attendance at each class, evaluates the students and gives their results. Teachers have no role: being a teacher gives access to their own courses, sessions, students and hours. They can also enroll students in their own courses.

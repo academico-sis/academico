@@ -14,10 +14,9 @@ use App\Filament\Resources\Students\StudentResource;
 use App\Filament\Resources\Teachers\TeacherResource;
 use App\Models\Teacher;
 use App\Models\User;
+use Database\Seeders\PermissionsSeeder;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 use Tests\TestCase;
 
@@ -29,33 +28,8 @@ class PanelAuthorizationTest extends TestCase
     {
         parent::setUp();
 
-        foreach ([
-            'courses.view', 'courses.edit', 'courses.delete',
-            'enrollments.view', 'enrollments.edit', 'enrollments.delete',
-            'attendance.view', 'attendance.edit',
-            'evaluation.edit', 'evaluation.view',
-            'reports.view', 'calendars.view',
-            'hr.view', 'hr.manage',
-            'comments.edit',
-        ] as $perm) {
-            Permission::findOrCreate($perm, 'web');
-        }
-
-        $adminRole = Role::create(['name' => 'admin']);
-        foreach (Permission::all() as $permission) {
-            $adminRole->givePermissionTo($permission->name);
-        }
-
-        $secretaryRole = Role::create(['name' => 'secretary']);
-        $secretaryRole->givePermissionTo('calendars.view');
-        $secretaryRole->givePermissionTo('evaluation.view');
-        $secretaryRole->givePermissionTo('attendance.view');
-        $secretaryRole->givePermissionTo('attendance.edit');
-        $secretaryRole->givePermissionTo('enrollments.view');
-        $secretaryRole->givePermissionTo('enrollments.edit');
-        $secretaryRole->givePermissionTo('courses.view');
-
-        Role::create(['name' => 'viewer']);
+        // the default roles and permissions of a new institution
+        $this->seed(PermissionsSeeder::class);
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
     }

@@ -28,6 +28,10 @@ class PermissionsSeeder extends Seeder
         Permission::create(['name' => 'evaluation.edit']);
         Permission::create(['name' => 'evaluation.view']);
 
+        // invoices and payments: view them, and check out, record payments and cancel invoices
+        Permission::create(['name' => 'invoices.view']);
+        Permission::create(['name' => 'invoices.edit']);
+
         // reports
         Permission::create(['name' => 'reports.view']);
 
@@ -56,6 +60,8 @@ class PermissionsSeeder extends Seeder
         $role->givePermissionTo('enrollments.view');
         $role->givePermissionTo('enrollments.edit');
         $role->givePermissionTo('courses.view');
+        $role->givePermissionTo('invoices.view');
+        $role->givePermissionTo('invoices.edit');
 
         // viewers can access the panel but have no resource permissions
         Role::create(['name' => 'viewer']);
