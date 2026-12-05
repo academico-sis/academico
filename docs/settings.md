@@ -101,6 +101,6 @@ The other entries of the *Settings* menu are lists that each institution fills i
 | Organization | Attendance types, leave types |
 | Logistics | Campuses, rooms |
 | People | Institutions of students, contact relationships |
-| Finance | Fees, books, discounts, coupons, taxes, payment methods |
+| Finance | Fees, books, discounts, taxes, payment methods |
 
 The reference data seeder (`php artisan db:seed`) fills in the lists that Academico needs to work, such as enrollment statuses, attendance types, result types and the skill scale, in the language of the institution. Some of their entries have a meaning in the code, through their ID: renaming them is safe, but deleting them, or giving them another meaning, is not. See the [glossary](glossary.md).

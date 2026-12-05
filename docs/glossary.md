@@ -135,9 +135,6 @@ The words used in the application, and the models that hold them in the code. La
 **Discount** (`Discount`)
 : A percentage taken off the price at checkout.
 
-**Coupon** (`Coupon`)
-: A promotion code. Coupons can be defined in the settings, but the checkout does not use them yet.
-
 **Tax** (`Tax`)
 : A tax applied to an invoice.
 

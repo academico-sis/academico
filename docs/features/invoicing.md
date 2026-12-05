@@ -50,12 +50,12 @@ Scholarships are attached to enrollments from the enrollment page, and listed in
 ## Decisions
 
 - **Paying in several times is one invoice with several payments.** The Backpack versions had *scheduled payments*: installments of an enrollment, each one invoiced on its own, the enrollment being paid with the last one. They could no longer be created in the Filament version, and they doubled the normal path, so they were removed in favour of one invoice that receives several payments. Following the due dates of the installments is not covered.
+- **Reductions are discounts.** Coupons could be defined in the settings since 2019, but no checkout ever used them, and the checkout is only used by staff, who apply a discount or enter a negative line instead. They were removed.
 
 ## Open questions
 
 - Payments added to an invoice after the checkout do not mark the enrollment as paid, even when they complete the total: the status has to be changed by hand.
 - Deleting an invoice does not mark its enrollment as unpaid again.
-- Coupons can be defined in the settings, but the checkout does not use them.
 
 ## In the code
 
