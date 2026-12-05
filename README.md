@@ -168,7 +168,7 @@ An install serves a single institution by default. One install can also serve se
 
 # Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to set up a development environment and submit changes. Notable changes are listed in [CHANGELOG.md](CHANGELOG.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to set up a development environment and submit changes. The [documentation](docs/README.md) explains the vocabulary of the domain and the business rules behind the features. Notable changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 To report a security problem, follow the [security policy](SECURITY.md) instead of opening a public issue.
 

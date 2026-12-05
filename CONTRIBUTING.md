@@ -8,6 +8,10 @@ Thank you for your interest in Academico! Contributions of any kind are welcome:
 - Open a new issue using the bug report or feature request form.
 - Security problems must **not** be reported in a public issue: see [SECURITY.md](SECURITY.md).
 
+## Understanding the domain
+
+Most of Academico's value lies in the decisions behind its features, so that they fit the way schools work. Before changing a feature, read the [glossary](docs/glossary.md) and the [feature page](docs/features/README.md) that describes it, if there is one. Improving these pages, or writing the missing ones, is a welcome contribution, and needs no development environment.
+
 ## Setting up a development environment
 
 Docker is the only requirement. PHP, Composer and Node all run inside containers.
@@ -34,8 +38,9 @@ docker compose exec app php artisan test
 docker compose exec app ./vendor/bin/pint
 ```
 
-5. Add a line to the `Unreleased` section of [CHANGELOG.md](CHANGELOG.md) if the change is visible to users or to people hosting the application.
-6. Open a pull request against `main` and describe what the change does and why.
+5. If the change alters a business rule, update the page of `docs/` that describes it.
+6. Add a line to the `Unreleased` section of [CHANGELOG.md](CHANGELOG.md) if the change is visible to users or to people hosting the application.
+7. Open a pull request against `main` and describe what the change does and why.
 
 Every pull request runs the tests, the code style check and a production image build. All three must pass before a pull request is merged.
 

@@ -11,4 +11,5 @@
 - [ ] Tests pass (`docker compose exec app php artisan test`)
 - [ ] Code style is fixed (`docker compose exec app ./vendor/bin/pint`)
 - [ ] New user-facing text is translatable
+- [ ] The documentation in `docs/` is updated if a business rule changed
 - [ ] `CHANGELOG.md` is updated if the change is visible to users or hosts
