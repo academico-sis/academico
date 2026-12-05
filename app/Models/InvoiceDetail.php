@@ -11,6 +11,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 
+/**
+ * A line of an invoice. It keeps what was billed when the invoice was issued: name, price before tax, quantity,
+ * and the name and rate of its tax.
+ */
 class InvoiceDetail extends Model
 {
     use HasFactory, LogsActivity;
@@ -46,19 +50,29 @@ class InvoiceDetail extends Model
         return $this->morphTo();
     }
 
-    public function getFinalPriceAttribute($value)
-    {
-        return $value ? $value / 100 : $this->price;
-    }
-
-    /** The price of the line times its quantity, in cents */
-    public function totalInCents(): int
+    /**
+     * The price of the line times its quantity, in cents. Prices are given before tax: when the line has no tax,
+     * this is also what the client pays.
+     */
+    public function subtotalInCents(): int
     {
         return (int) round((float) $this->getAttributes()['price'] * (float) $this->quantity);
     }
 
-    public function getTotalPriceAttribute($value)
+    /** The tax of the line, in cents, rounded on each line */
+    public function taxInCents(): int
     {
-        return ($value * $this->quantity) / 100;
+        return (int) round($this->subtotalInCents() * (float) $this->tax_rate / 100);
+    }
+
+    /** What the client pays for the line, tax included, in cents */
+    public function totalInCents(): int
+    {
+        return $this->subtotalInCents() + $this->taxInCents();
+    }
+
+    public function hasTax(): bool
+    {
+        return (float) $this->tax_rate != 0.0;
     }
 }

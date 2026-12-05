@@ -133,7 +133,7 @@ The words used in the application, and the models that hold them in the code. La
 : A percentage taken off the price at checkout.
 
 **Tax** (`Tax`)
-: A tax applied to an invoice.
+: A tax rate, such as VAT, applied to a line of an invoice. Prices are given before tax. The default tax is applied to each line at checkout.
 
 **Checkout**
 : The page where products are put on an invoice and the payments are recorded.

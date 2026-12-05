@@ -30,6 +30,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Wizard;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\HtmlString;
@@ -83,56 +84,23 @@ class CheckoutPage extends Page
             if ($this->enrollment) {
                 // Add default fees
                 foreach (Fee::where('default', 1)->get() as $fee) {
-                    $products[] = [
-                        'product_name' => $fee->name,
-                        'product_code' => $fee->product_code ?? '',
-                        'product_type' => Fee::class,
-                        'product_id' => $fee->id,
-                        'price' => $fee->price,
-                        'quantity' => 1,
-                        'comment' => '',
-                    ];
+                    $products[] = $this->productLine($fee->name, $fee->product_code, Fee::class, $fee->id, $fee->price);
                 }
 
                 // Add the enrollment itself
-                $products[] = [
-                    'product_name' => $this->enrollment->course->name,
-                    'product_code' => $this->enrollment->course->product_code ?? '',
-                    'product_type' => Enrollment::class,
-                    'product_id' => $this->enrollment->id,
-                    'price' => $this->enrollment->total_price ?? $this->enrollment->course->price ?? 0,
-                    'quantity' => 1,
-                    'comment' => '',
-                ];
+                $products[] = $this->productLine(
+                    $this->enrollment->course->name,
+                    $this->enrollment->course->product_code,
+                    Enrollment::class,
+                    $this->enrollment->id,
+                    $this->enrollment->total_price ?? $this->enrollment->course->price ?? 0,
+                );
 
                 // Add books if configured
                 if (config('invoicing.add_books_to_invoices')) {
                     foreach ($this->enrollment->course->books as $book) {
-                        $products[] = [
-                            'product_name' => $book->name,
-                            'product_code' => $book->product_code ?? '',
-                            'product_type' => Book::class,
-                            'product_id' => $book->id,
-                            'price' => $book->price,
-                            'quantity' => 1,
-                            'comment' => '',
-                        ];
+                        $products[] = $this->productLine($book->name, $book->product_code, Book::class, $book->id, $book->price);
                     }
-                }
-
-                // Add default taxes
-                foreach (Tax::where('default', true)->get() as $tax) {
-                    $enrollmentPrice = $this->enrollment->total_price ?? $this->enrollment->course->price ?? 0;
-                    $taxAmount = round($enrollmentPrice * $tax->value / 100, 2);
-                    $products[] = [
-                        'product_name' => $tax->name,
-                        'product_code' => '',
-                        'product_type' => Tax::class,
-                        'product_id' => $tax->id,
-                        'price' => $taxAmount,
-                        'quantity' => 1,
-                        'comment' => '',
-                    ];
                 }
 
                 // Pre-fill client data
@@ -154,10 +122,8 @@ class CheckoutPage extends Page
             abort(404);
         }
 
-        $total = collect($products)->sum(fn ($p) => ($p['price'] ?? 0) * ($p['quantity'] ?? 1));
-
         $this->data = [
-            'products' => $products ?: [['product_name' => '', 'product_code' => '', 'price' => 0, 'quantity' => 1, 'comment' => '']],
+            'products' => $products,
             'client_name' => $clientData['client_name'] ?? '',
             'client_email' => $clientData['client_email'] ?? '',
             'client_phone' => $clientData['client_phone'] ?? '',
@@ -165,7 +131,7 @@ class CheckoutPage extends Page
             'client_address' => $clientData['client_address'] ?? '',
             'invoice_type_id' => InvoiceType::first()?->id,
             'date' => now()->format('Y-m-d'),
-            'payments' => [['payment_method' => null, 'value' => $total, 'date' => now()->format('Y-m-d')]],
+            'payments' => [['payment_method' => null, 'value' => $this->cartTotalInCents($products) / 100, 'date' => now()->format('Y-m-d')]],
             'add_book' => null,
             'add_fee' => null,
         ];
@@ -180,13 +146,10 @@ class CheckoutPage extends Page
                         ->icon(Heroicon::OutlinedShoppingCart)
                         ->columns(12)
                         ->afterValidation(function () {
-                            $products = $this->data['products'] ?? [];
-                            $total = collect($products)->sum(fn ($p) => ((float) ($p['price'] ?? 0)) * ((float) ($p['quantity'] ?? 1)));
+                            $firstPayment = array_key_first($this->data['payments'] ?? []);
 
-                            foreach ($this->data['payments'] as $index => $payment) {
-                                if ($index === 0) {
-                                    $this->data['payments'][$index]['value'] = $total;
-                                }
+                            if ($firstPayment !== null) {
+                                $this->data['payments'][$firstPayment]['value'] = $this->cartTotalInCents($this->data['products'] ?? []) / 100;
                             }
                         })
                         ->schema([
@@ -221,15 +184,22 @@ class CheckoutPage extends Page
                                                 ->prefix(config('academico.currency_position') === 'before' ? config('academico.currency_symbol') : null)
                                                 ->suffix(config('academico.currency_position') === 'after' ? config('academico.currency_symbol') : null)
                                                 ->columnSpan(2),
+                                            Select::make('tax_id')
+                                                ->label(__('Tax'))
+                                                ->options(fn (): array => $this->taxes()->mapWithKeys(fn (Tax $tax): array => [$tax->id => $tax->name.' ('.(float) $tax->value.' %)'])->all())
+                                                ->placeholder(__('No tax'))
+                                                ->exists(Tax::class, 'id')
+                                                ->live()
+                                                ->columnSpan(2),
                                             TextInput::make('comment')
                                                 ->label(__('Comment'))
                                                 ->maxLength(255)
-                                                ->columnSpan(3),
+                                                ->columnSpan(2),
                                             Hidden::make('product_type'),
                                             Hidden::make('product_id'),
                                             Hidden::make('product_code'),
                                         ])
-                                        ->columns(9)
+                                        ->columns(10)
                                         ->defaultItems(1)
                                         ->minItems(1)
                                         ->addActionLabel(__('Add Product'))
@@ -250,49 +220,14 @@ class CheckoutPage extends Page
                                                         return;
                                                     }
 
+                                                    // the discount applies to the whole line, and is taxed like it
                                                     $items = $component->getRawState();
-                                                    $itemPrice = (float) ($items[$arguments['item']]['price'] ?? 0);
-                                                    $discountAmount = round($itemPrice * $discount->value / 100, 2);
+                                                    $item = $items[$arguments['item']] ?? [];
+                                                    $lineTotal = (float) ($item['price'] ?? 0) * (float) ($item['quantity'] ?? 1);
 
                                                     $items[] = [
-                                                        'product_name' => $discount->name,
-                                                        'product_code' => '',
-                                                        'product_type' => Discount::class,
-                                                        'product_id' => $discount->id,
-                                                        'price' => -$discountAmount,
-                                                        'quantity' => 1,
-                                                        'comment' => '',
-                                                    ];
-
-                                                    $component->rawState($items);
-                                                }),
-                                            PageAction::make('addTax')
-                                                ->label(__('Add tax'))
-                                                ->icon(Heroicon::OutlinedCalculator)
-                                                ->form([
-                                                    Select::make('tax_id')
-                                                        ->label(__('Tax'))
-                                                        ->options(Tax::pluck('name', 'id'))
-                                                        ->required(),
-                                                ])
-                                                ->action(function (array $data, array $arguments, Repeater $component): void {
-                                                    $tax = Tax::find($data['tax_id']);
-                                                    if (! $tax) {
-                                                        return;
-                                                    }
-
-                                                    $items = $component->getRawState();
-                                                    $itemPrice = (float) ($items[$arguments['item']]['price'] ?? 0);
-                                                    $taxAmount = round($itemPrice * $tax->value / 100, 2);
-
-                                                    $items[] = [
-                                                        'product_name' => $tax->name,
-                                                        'product_code' => '',
-                                                        'product_type' => Tax::class,
-                                                        'product_id' => $tax->id,
-                                                        'price' => $taxAmount,
-                                                        'quantity' => 1,
-                                                        'comment' => '',
+                                                        ...$this->productLine($discount->name, null, Discount::class, $discount->id, -round($lineTotal * $discount->value / 100, 2)),
+                                                        'tax_id' => $item['tax_id'] ?? null,
                                                     ];
 
                                                     $component->rawState($items);
@@ -300,7 +235,7 @@ class CheckoutPage extends Page
                                         ]),
                                     Placeholder::make('total')
                                         ->label(__('Total'))
-                                        ->content(fn ($get) => $this->getFormattedTotal($get('products'))),
+                                        ->content(fn ($get) => $this->getFormattedTotal($get('products') ?? [])),
                                 ]),
 
                             // Sidebar
@@ -418,132 +353,162 @@ class CheckoutPage extends Page
 
     public function addBook(?string $bookId, $set, $get): void
     {
-        if (! $bookId) {
-            return;
+        $book = $bookId ? Book::find($bookId) : null;
+
+        if ($book) {
+            $set('products', [...($get('products') ?? []), $this->productLine($book->name, $book->product_code, Book::class, $book->id, $book->price)]);
         }
 
-        $book = Book::find($bookId);
-        if (! $book) {
-            return;
-        }
-
-        $products = $get('products') ?? [];
-        $products[] = [
-            'product_name' => $book->name,
-            'product_code' => $book->product_code ?? '',
-            'product_type' => Book::class,
-            'product_id' => $book->id,
-            'price' => $book->price,
-            'quantity' => 1,
-            'comment' => '',
-        ];
-
-        $set('products', $products);
         $set('add_book', null);
     }
 
     public function addFee(?string $feeId, $set, $get): void
     {
-        if (! $feeId) {
-            return;
+        $fee = $feeId ? Fee::find($feeId) : null;
+
+        if ($fee) {
+            $set('products', [...($get('products') ?? []), $this->productLine($fee->name, $fee->product_code, Fee::class, $fee->id, $fee->price)]);
         }
 
-        $fee = Fee::find($feeId);
-        if (! $fee) {
-            return;
-        }
-
-        $products = $get('products') ?? [];
-        $products[] = [
-            'product_name' => $fee->name,
-            'product_code' => $fee->product_code ?? '',
-            'product_type' => Fee::class,
-            'product_id' => $fee->id,
-            'price' => $fee->price,
-            'quantity' => 1,
-            'comment' => '',
-        ];
-
-        $set('products', $products);
         $set('add_fee', null);
     }
 
-    protected function getFormattedTotal(?array $products = null): string
+    /**
+     * A line of the cart, with the default tax. Prices are given before tax.
+     *
+     * @return array<string, mixed>
+     */
+    protected function productLine(string $name, ?string $code, ?string $type, ?int $id, int|float|null $price): array
     {
-        $products = $products ?? $this->data['products'] ?? [];
-        $total = collect($products)->sum(fn ($p) => ((float) ($p['price'] ?? 0)) * ((float) ($p['quantity'] ?? 1)));
-        $formatted = number_format($total, 2);
-
-        if (config('academico.currency_position') === 'before') {
-            return config('academico.currency_symbol').' '.$formatted;
-        }
-
-        return $formatted.' '.config('academico.currency_symbol');
-    }
-
-    protected function getFormattedPaymentTotal(?array $payments = null): string
-    {
-        $payments = $payments ?? $this->data['payments'] ?? [];
-        $total = collect($payments)->sum(fn ($p) => (float) ($p['value'] ?? 0));
-        $formatted = number_format($total, 2);
-
-        if (config('academico.currency_position') === 'before') {
-            return config('academico.currency_symbol').' '.$formatted;
-        }
-
-        return $formatted.' '.config('academico.currency_symbol');
-    }
-
-    protected function getProductsSummaryHtml(?array $products = null): string
-    {
-        $products = $products ?? $this->data['products'] ?? [];
-        $currencySymbol = config('academico.currency_symbol', '$');
-        $currencyBefore = config('academico.currency_position') === 'before';
-
-        $rows = '';
-        $total = 0;
-        foreach ($products as $product) {
-            $price = (float) ($product['price'] ?? 0);
-            $qty = (float) ($product['quantity'] ?? 1);
-            $lineTotal = $price * $qty;
-            $total += $lineTotal;
-            $formattedPrice = $currencyBefore ? $currencySymbol.' '.number_format($price, 2) : number_format($price, 2).' '.$currencySymbol;
-            $formattedLineTotal = $currencyBefore ? $currencySymbol.' '.number_format($lineTotal, 2) : number_format($lineTotal, 2).' '.$currencySymbol;
-            $name = e($product['product_name'] ?? '');
-            $comment = e($product['comment'] ?? '');
-            $rows .= "<tr><td class='px-3 py-2'>{$name}</td><td class='px-3 py-2 text-right'>{$qty}</td><td class='px-3 py-2 text-right'>{$formattedPrice}</td><td class='px-3 py-2 text-right'>{$formattedLineTotal}</td></tr>";
-            if ($comment) {
-                $rows .= "<tr><td colspan='4' class='px-3 pb-2 text-sm text-gray-500'>{$comment}</td></tr>";
-            }
-        }
-
-        $formattedTotal = $currencyBefore ? $currencySymbol.' '.number_format($total, 2) : number_format($total, 2).' '.$currencySymbol;
-
-        return '<table class="w-full text-sm">'
-            .'<thead><tr class="border-b">'
-            .'<th class="px-3 py-2 text-left">'.__('Product').'</th>'
-            .'<th class="px-3 py-2 text-right">'.__('Qty').'</th>'
-            .'<th class="px-3 py-2 text-right">'.__('Unit Price').'</th>'
-            .'<th class="px-3 py-2 text-right">'.__('Total').'</th>'
-            .'</tr></thead>'
-            .'<tbody>'.$rows.'</tbody>'
-            .'<tfoot><tr class="border-t font-bold">'
-            .'<td colspan="3" class="px-3 py-2 text-right">'.__('Total').'</td>'
-            .'<td class="px-3 py-2 text-right">'.$formattedTotal.'</td>'
-            .'</tr></tfoot>'
-            .'</table>';
+        return [
+            'product_name' => $name,
+            'product_code' => $code ?? '',
+            'product_type' => $type,
+            'product_id' => $id,
+            'price' => $price ?? 0,
+            'quantity' => 1,
+            'tax_id' => $this->taxes()->firstWhere('default', true)?->id,
+            'comment' => '',
+        ];
     }
 
     /**
-     * The total of the cart, in cents, each line rounded to the cent.
+     * @return Collection<int, Tax>
+     */
+    protected function taxes(): Collection
+    {
+        return once(fn (): Collection => Tax::query()->orderBy('name')->get());
+    }
+
+    /**
+     * The lines of the cart as invoice lines, not saved, so that the cart is computed exactly as the invoice will be.
+     *
+     * @param  array<array-key, array<string, mixed>>  $products
+     * @return Collection<int, InvoiceDetail>
+     */
+    protected function cartLines(array $products): Collection
+    {
+        return collect($products)->map(function (array $product): InvoiceDetail {
+            $tax = filled($product['tax_id'] ?? null) ? $this->taxes()->firstWhere('id', (int) $product['tax_id']) : null;
+
+            return new InvoiceDetail([
+                'product_name' => $product['product_name'] ?? '',
+                'product_code' => $product['product_code'] ?? null,
+                'product_type' => $product['product_type'] ?? null,
+                'product_id' => $product['product_id'] ?? null,
+                'price' => (float) ($product['price'] ?? 0),
+                'quantity' => (float) ($product['quantity'] ?? 1),
+                'tax_rate' => (float) ($tax?->value ?? 0),
+                'tax_name' => $tax?->name,
+                'comment' => $product['comment'] ?? null,
+            ]);
+        })->values();
+    }
+
+    /**
+     * What the client pays for the cart, tax included, in cents.
      *
      * @param  array<array-key, array<string, mixed>>  $products
      */
     protected function cartTotalInCents(array $products): int
     {
-        return (int) collect($products)->sum(fn (array $product): int => (int) round(
-            (int) round((float) ($product['price'] ?? 0) * 100) * (float) ($product['quantity'] ?? 1)
-        ));
+        return (int) $this->cartLines($products)->sum(fn (InvoiceDetail $line): int => $line->totalInCents());
+    }
+
+    protected function formatAmount(int $cents): string
+    {
+        $formatted = number_format($cents / 100, 2);
+
+        return config('academico.currency_position') === 'before'
+            ? config('academico.currency_symbol').' '.$formatted
+            : $formatted.' '.config('academico.currency_symbol');
+    }
+
+    /**
+     * @param  array<array-key, array<string, mixed>>  $products
+     */
+    protected function getFormattedTotal(array $products): string
+    {
+        $lines = $this->cartLines($products);
+        $total = $this->formatAmount((int) $lines->sum(fn (InvoiceDetail $line): int => $line->totalInCents()));
+        $tax = (int) $lines->sum(fn (InvoiceDetail $line): int => $line->taxInCents());
+
+        if ($tax === 0) {
+            return $total;
+        }
+
+        return $total.' ('.__('including :amount of tax', ['amount' => $this->formatAmount($tax)]).')';
+    }
+
+    protected function getFormattedPaymentTotal(?array $payments = null): string
+    {
+        $payments = $payments ?? $this->data['payments'] ?? [];
+
+        return $this->formatAmount((int) collect($payments)->sum(fn ($payment): int => (int) round((float) ($payment['value'] ?? 0) * 100)));
+    }
+
+    protected function getProductsSummaryHtml(?array $products = null): string
+    {
+        $lines = $this->cartLines($products ?? $this->data['products'] ?? []);
+        $hasTaxes = $lines->contains(fn (InvoiceDetail $line): bool => $line->hasTax());
+
+        $rows = '';
+        foreach ($lines as $line) {
+            $rows .= "<tr><td class='px-3 py-2'>".e($line->product_name).'</td>'
+                ."<td class='px-3 py-2 text-right'>".e((float) $line->quantity).'</td>'
+                ."<td class='px-3 py-2 text-right'>".$this->formatAmount((int) round($line->price * 100)).'</td>'
+                .($hasTaxes ? "<td class='px-3 py-2 text-right'>".($line->hasTax() ? e((float) $line->tax_rate.' %') : '').'</td>' : '')
+                ."<td class='px-3 py-2 text-right'>".$this->formatAmount($line->subtotalInCents()).'</td></tr>';
+
+            if (filled($line->comment)) {
+                $rows .= "<tr><td colspan='".($hasTaxes ? 5 : 4)."' class='px-3 pb-2 text-sm text-gray-500'>".e($line->comment).'</td></tr>';
+            }
+        }
+
+        $columns = $hasTaxes ? 4 : 3;
+        $totals = '';
+
+        if ($hasTaxes) {
+            $totals .= '<tr><td colspan="'.$columns.'" class="px-3 py-2 text-right">'.__('Total excl. tax').'</td>'
+                .'<td class="px-3 py-2 text-right">'.$this->formatAmount((int) $lines->sum(fn (InvoiceDetail $line): int => $line->subtotalInCents())).'</td></tr>'
+                .'<tr><td colspan="'.$columns.'" class="px-3 py-2 text-right">'.__('Tax').'</td>'
+                .'<td class="px-3 py-2 text-right">'.$this->formatAmount((int) $lines->sum(fn (InvoiceDetail $line): int => $line->taxInCents())).'</td></tr>';
+        }
+
+        $totals .= '<tr class="border-t font-bold"><td colspan="'.$columns.'" class="px-3 py-2 text-right">'.($hasTaxes ? __('Total incl. tax') : __('Total')).'</td>'
+            .'<td class="px-3 py-2 text-right">'.$this->formatAmount((int) $lines->sum(fn (InvoiceDetail $line): int => $line->totalInCents())).'</td></tr>';
+
+        return '<table class="w-full text-sm">'
+            .'<thead><tr class="border-b">'
+            .'<th class="px-3 py-2 text-left">'.__('Product').'</th>'
+            .'<th class="px-3 py-2 text-right">'.__('Qty').'</th>'
+            .'<th class="px-3 py-2 text-right">'.($hasTaxes ? __('Price excl. tax') : __('Unit Price')).'</th>'
+            .($hasTaxes ? '<th class="px-3 py-2 text-right">'.__('Tax').'</th>' : '')
+            .'<th class="px-3 py-2 text-right">'.($hasTaxes ? __('Total excl. tax') : __('Total')).'</th>'
+            .'</tr></thead>'
+            .'<tbody>'.$rows.'</tbody>'
+            .'<tfoot>'.$totals.'</tfoot>'
+            .'</table>';
     }
 
     /**
@@ -603,22 +568,10 @@ class CheckoutPage extends Page
 
                 $invoice->setNumber();
 
-                // 2. Create InvoiceDetails for each product
-                foreach ($data['products'] as $product) {
-                    $price = (float) ($product['price'] ?? 0);
-                    $priceInCents = (int) round($price * 100);
-
-                    InvoiceDetail::create([
-                        'invoice_id' => $invoice->id,
-                        'product_name' => $product['product_name'],
-                        'product_code' => $product['product_code'] ?? null,
-                        'product_id' => $product['product_id'] ?? null,
-                        'product_type' => $product['product_type'] ?? null,
-                        'price' => $price,
-                        'final_price' => $priceInCents,
-                        'quantity' => $product['quantity'] ?? 1,
-                        'comment' => $product['comment'] ?? null,
-                    ]);
+                // 2. Create the lines, with the name and rate of their tax
+                foreach ($this->cartLines($data['products']) as $line) {
+                    $line->invoice_id = $invoice->id;
+                    $line->save();
                 }
 
                 // 3. Create Payment records

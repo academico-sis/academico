@@ -104,8 +104,20 @@ class InvoiceResource extends Resource
                             ->date(),
                         TextEntry::make('client_name')
                             ->label(__('Client')),
+                        TextEntry::make('subtotal')
+                            ->label(__('Total excl. tax'))
+                            ->state(fn (Invoice $record) => $formatCurrency($record->subtotalInCents() / 100))
+                            ->visible(fn (Invoice $record): bool => $record->hasTaxes()),
+                        TextEntry::make('taxes')
+                            ->label(__('Tax'))
+                            ->state(fn (Invoice $record): array => array_map(
+                                fn (array $tax): string => $tax['name'].' '.(float) $tax['rate'].' % : '.$formatCurrency($tax['amount'] / 100),
+                                $record->taxBreakdown(),
+                            ))
+                            ->listWithLineBreaks()
+                            ->visible(fn (Invoice $record): bool => $record->hasTaxes()),
                         TextEntry::make('total_price_computed')
-                            ->label(__('Total'))
+                            ->label(fn (Invoice $record): string => $record->hasTaxes() ? __('Total incl. tax') : __('Total'))
                             ->state(fn (Invoice $record) => $formatCurrency($record->totalPrice())),
                         TextEntry::make('paid_total')
                             ->label(__('Total Received'))
@@ -169,9 +181,17 @@ class InvoiceResource extends Resource
                     ->badge()
                     ->formatStateUsing(fn (Invoice $record): string => $record->status_label)
                     ->color(fn (Invoice $record): string => Invoice::statusColor($record->status)),
-                TextColumn::make('total_price_with_currency')
+                TextColumn::make('total')
                     ->label(__('Total'))
-                    ->sortable(false),
+                    ->state(fn (Invoice $record): float => $record->totalPrice())
+                    ->formatStateUsing(function ($state) {
+                        $symbol = config('academico.currency_symbol');
+                        $position = config('academico.currency_position');
+
+                        return $position === 'before'
+                            ? $symbol.' '.number_format($state, 2)
+                            : number_format($state, 2).' '.$symbol;
+                    }),
                 TextColumn::make('balance')
                     ->label(__('Balance'))
                     ->sortable(false)

@@ -37,8 +37,6 @@ class Invoice extends Model
         'status' => self::STATUS_UNPAID,
     ];
 
-    protected $appends = ['total_price_with_currency', 'formatted_date'];
-
     protected $casts = [
         'date' => 'date',
     ];
@@ -84,11 +82,6 @@ class Invoice extends Model
     public function invoiceDetails(): HasMany
     {
         return $this->hasMany(InvoiceDetail::class)->orderByRaw("CASE WHEN product_type like '%Enrollment' THEN 10 WHEN product_type like '%Fee' THEN 5 ELSE 0 END desc");
-    }
-
-    public function taxes(): HasMany
-    {
-        return $this->hasMany(InvoiceDetail::class)->where('product_type', Tax::class);
     }
 
     public function payments(): HasMany
@@ -171,27 +164,49 @@ class Invoice extends Model
         return $this->reference;
     }
 
-    public function getTotalPriceWithCurrencyAttribute()
-    {
-        if (config('academico.currency_position') === 'before') {
-            return config('academico.currency_symbol').' '.$this->totalPrice();
-        }
-
-        return $this->totalPrice().' '.config('academico.currency_symbol');
-    }
-
+    /** What the client pays, tax included */
     public function totalPrice(): float
     {
         return $this->totalInCents() / 100;
     }
 
     /**
-     * Amounts are added up in cents: adding up decimal amounts leaves rounding errors, such as a balance
-     * of 0.00 that is not zero.
+     * What the client pays, tax included, in cents. Amounts are added up in cents: adding up decimal amounts leaves
+     * rounding errors, such as a balance of 0.00 that is not zero.
      */
     public function totalInCents(): int
     {
         return (int) $this->invoiceDetails->sum(fn (InvoiceDetail $invoiceDetail): int => $invoiceDetail->totalInCents());
+    }
+
+    /** The total before tax, in cents */
+    public function subtotalInCents(): int
+    {
+        return (int) $this->invoiceDetails->sum(fn (InvoiceDetail $invoiceDetail): int => $invoiceDetail->subtotalInCents());
+    }
+
+    public function hasTaxes(): bool
+    {
+        return $this->invoiceDetails->contains(fn (InvoiceDetail $invoiceDetail): bool => $invoiceDetail->hasTax());
+    }
+
+    /**
+     * The taxes of the invoice, added up for each tax name and rate, in cents.
+     *
+     * @return list<array{name: string, rate: float, amount: int}>
+     */
+    public function taxBreakdown(): array
+    {
+        return $this->invoiceDetails
+            ->filter(fn (InvoiceDetail $invoiceDetail): bool => $invoiceDetail->hasTax())
+            ->groupBy(fn (InvoiceDetail $invoiceDetail): string => $invoiceDetail->tax_name.'|'.(float) $invoiceDetail->tax_rate)
+            ->map(fn ($invoiceDetails): array => [
+                'name' => (string) ($invoiceDetails->first()->tax_name ?? __('Tax')),
+                'rate' => (float) $invoiceDetails->first()->tax_rate,
+                'amount' => (int) $invoiceDetails->sum(fn (InvoiceDetail $invoiceDetail): int => $invoiceDetail->taxInCents()),
+            ])
+            ->values()
+            ->all();
     }
 
     public function paidInCents(): int
@@ -212,11 +227,6 @@ class Invoice extends Model
             ->sum('value');
 
         return $total - $paid;
-    }
-
-    public function getFormattedDateAttribute()
-    {
-        return Carbon::parse($this->date)->locale(app()->getLocale())->isoFormat('Do MMMM YYYY');
     }
 
     public function getBalanceAttribute(): float
