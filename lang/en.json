@@ -86,7 +86,6 @@
     "Campuses": "Campuses",
     "campuses": "campuses",
     "Cancel": "Cancel",
-    "Cancel Enrollment": "Cancel Enrollment",
     "Capacity": "Capacity",
     "Cart Details": "Cart Details",
     "Category": "Category",
@@ -715,7 +714,6 @@
     "Years": "Years",
     "years": "years",
     "years old": "years old",
-    "This will cancel the enrollment and delete associated attendance records. This action cannot be undone.": "This will cancel the enrollment and delete associated attendance records. This action cannot be undone.",
     "Year Students": "Year Students",
     "You also need to add the invoice information here": "You also need to add the invoice information here",
     "You are editing an invoice": "You are editing an invoice",
@@ -892,5 +890,7 @@
     "Your enrollment export has completed and :count rows exported.": "Your enrollment export has completed and :count rows exported.",
     "Your student export has completed and :count rows exported.": "Your student export has completed and :count rows exported.",
     "new": "new",
-    "Choose a result before writing a comment": "Choose a result before writing a comment"
+    "Choose a result before writing a comment": "Choose a result before writing a comment",
+    "Delete the enrollment for good?": "Delete the enrollment for good?",
+    "The enrollment is deleted for good, with its attendance, its module enrollments and its invoice lines. This cannot be undone. To keep a record of a student who stopped coming or was refunded, change the status of the enrollment to Canceled, Transferred or Refund instead.": "The enrollment is deleted for good, with its attendance, its module enrollments and its invoice lines. This cannot be undone. To keep a record of a student who stopped coming or was refunded, change the status of the enrollment to Canceled, Transferred or Refund instead."
 }

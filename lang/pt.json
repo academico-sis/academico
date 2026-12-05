@@ -86,7 +86,6 @@
     "Campuses": "Campi",
     "campuses": "campi",
     "Cancel": "Cancelar",
-    "Cancel Enrollment": "Cancelar Matrícula",
     "Capacity": "Capacidade",
     "Cart Details": "Detalhes do Carrinho",
     "Category": "Categoria",
@@ -717,7 +716,6 @@
     "Years": "Anos",
     "years": "anos",
     "years old": "anos",
-    "This will cancel the enrollment and delete associated attendance records. This action cannot be undone.": "Isso cancelará a matrícula e excluirá os registros de frequência associados. Esta ação não pode ser desfeita.",
     "Year Students": "Alunos do Ano",
     "You also need to add the invoice information here": "Você também precisa adicionar as informações da fatura aqui",
     "You are editing an invoice": "Você está editando uma fatura",
@@ -892,5 +890,7 @@
     "Your enrollment export has completed and :count rows exported.": "A exportação de matrículas foi concluída: :count linhas exportadas.",
     "Your student export has completed and :count rows exported.": "A exportação de alunos foi concluída: :count linhas exportadas.",
     "new": "novos",
-    "Choose a result before writing a comment": "Escolha um resultado antes de escrever um comentário"
+    "Choose a result before writing a comment": "Escolha um resultado antes de escrever um comentário",
+    "Delete the enrollment for good?": "Excluir a matrícula definitivamente?",
+    "The enrollment is deleted for good, with its attendance, its module enrollments and its invoice lines. This cannot be undone. To keep a record of a student who stopped coming or was refunded, change the status of the enrollment to Canceled, Transferred or Refund instead.": "A matrícula é excluída definitivamente, com a sua frequência, as suas matrículas nos módulos e as suas linhas de fatura. Não é possível desfazer. Para manter o registro de um aluno que deixou de vir ou foi reembolsado, altere o status da matrícula para Cancelada, Transferida ou Reembolsada."
 }

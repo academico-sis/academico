@@ -307,27 +307,6 @@ class Enrollment extends Model implements InvoiceableModel
         return $this->course->price ?? 0;
     }
 
-    public function cancel()
-    {
-        // if the enrollment had children, delete them entirely
-        if ($this->childrenEnrollments->count() > 0) {
-            foreach ($this->childrenEnrollments as $child) {
-                $child->delete();
-            }
-        }
-
-        // delete attendance records related to the enrollment
-        $attendances = $this->course->attendance->where('student_id', $this->student->id);
-        Attendance::destroy($attendances->map(fn ($item, $key) => $item->id));
-
-        foreach ($this->course->children as $child) {
-            $attendances = $child->attendance->where('student_id', $this->student->id);
-            Attendance::destroy($attendances->map(fn ($item, $key) => $item->id));
-        }
-
-        $this->delete();
-    }
-
     public function getTotalPaidPriceAttribute()
     {
         $total = 0;

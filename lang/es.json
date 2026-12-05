@@ -86,7 +86,6 @@
     "Campuses": "Sedes",
     "campuses": "sedes",
     "Cancel": "Cancelar",
-    "Cancel Enrollment": "Cancelar matrícula",
     "Capacity": "Capacidad",
     "Cart Details": "Detalles del carrito",
     "Category": "Categoría",
@@ -715,7 +714,6 @@
     "Years": "Años",
     "years": "años",
     "years old": "años",
-    "This will cancel the enrollment and delete associated attendance records. This action cannot be undone.": "Esto cancelará la matrícula y eliminará los registros de asistencia asociados. Esta acción no se puede deshacer.",
     "Year Students": "Year Students",
     "You also need to add the invoice information here": "También tiene que agregar los datos de facturación que quiere",
     "You are editing an invoice": "Esta modificando una factura",
@@ -892,5 +890,7 @@
     "Your enrollment export has completed and :count rows exported.": "La exportación de matrículas ha finalizado: :count filas exportadas.",
     "Your student export has completed and :count rows exported.": "La exportación de estudiantes ha finalizado: :count filas exportadas.",
     "new": "nuevos",
-    "Choose a result before writing a comment": "Elija un resultado antes de escribir un comentario"
+    "Choose a result before writing a comment": "Elija un resultado antes de escribir un comentario",
+    "Delete the enrollment for good?": "¿Eliminar la inscripción definitivamente?",
+    "The enrollment is deleted for good, with its attendance, its module enrollments and its invoice lines. This cannot be undone. To keep a record of a student who stopped coming or was refunded, change the status of the enrollment to Canceled, Transferred or Refund instead.": "La inscripción se elimina definitivamente, con su asistencia, sus inscripciones a los módulos y sus líneas de factura. No se puede deshacer. Para conservar el registro de un estudiante que dejó de venir o fue reembolsado, cambie el estado de la inscripción a Anulada, Traspaso o Devolución."
 }

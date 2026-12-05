@@ -86,7 +86,6 @@
     "Campuses": "Campus",
     "campuses": "campus",
     "Cancel": "Annuler",
-    "Cancel Enrollment": "Annuler l'inscription",
     "Capacity": "Capacité",
     "Cart Details": "Détails du panier",
     "Category": "Catégorie",
@@ -716,7 +715,6 @@
     "Years": "Années",
     "years": "années",
     "years old": "ans",
-    "This will cancel the enrollment and delete associated attendance records. This action cannot be undone.": "Cela annulera l'inscription et supprimera les enregistrements de présence associés. Cette action est irréversible.",
     "Year Students": "Étudiants sur l'année",
     "You also need to add the invoice information here": "Vous devez aussi créer un contact pour la facture",
     "You are editing an invoice": "Vous êtes en train d'éditer une facture",
@@ -892,5 +890,7 @@
     "Your enrollment export has completed and :count rows exported.": "L'export des inscriptions est terminé : :count lignes exportées.",
     "Your student export has completed and :count rows exported.": "L'export des étudiants est terminé : :count lignes exportées.",
     "new": "nouveaux",
-    "Choose a result before writing a comment": "Choisissez un résultat avant d'écrire un commentaire"
+    "Choose a result before writing a comment": "Choisissez un résultat avant d'écrire un commentaire",
+    "Delete the enrollment for good?": "Supprimer définitivement l'inscription ?",
+    "The enrollment is deleted for good, with its attendance, its module enrollments and its invoice lines. This cannot be undone. To keep a record of a student who stopped coming or was refunded, change the status of the enrollment to Canceled, Transferred or Refund instead.": "L'inscription est supprimée définitivement, avec ses présences, ses inscriptions aux modules et ses lignes de facture. Cette action est irréversible. Pour garder la trace d'un étudiant qui a arrêté de venir ou a été remboursé, changez plutôt le statut de l'inscription en Annulé, Transféré ou Remboursé."
 }
