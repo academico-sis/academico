@@ -40,6 +40,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 class StudentResource extends Resource
 {
@@ -56,6 +57,11 @@ class StudentResource extends Resource
     public static function canAccess(): bool
     {
         return auth()->user()?->can('enrollments.view') ?? false;
+    }
+
+    protected static function canDeleteRecord(?Model $record): bool
+    {
+        return ! $record instanceof Student || $record->canBeDeleted();
     }
 
     protected static ?int $navigationSort = 200;
@@ -356,7 +362,8 @@ class StudentResource extends Resource
                 BulkActionGroup::make([
                     ExportBulkAction::make()
                         ->exporter(StudentExporter::class),
-                    DeleteBulkAction::make(),
+                    DeleteBulkAction::make()
+                        ->authorizeIndividualRecords(),
                 ]),
             ]);
     }

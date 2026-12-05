@@ -33,6 +33,12 @@ class Invoice extends Model
         return LogOptions::defaults()->logUnguarded();
     }
 
+    /** Whether the settings allow deleting invoices for good, rather than keeping them once issued */
+    public function canBeDeleted(): bool
+    {
+        return (bool) config('settings.invoices_can_be_deleted');
+    }
+
     public function invoiceDetails(): HasMany
     {
         return $this->hasMany(InvoiceDetail::class)->orderByRaw("CASE WHEN product_type like '%Enrollment' THEN 10 WHEN product_type like '%Fee' THEN 5 ELSE 0 END desc");

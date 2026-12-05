@@ -891,6 +891,11 @@
     "Your student export has completed and :count rows exported.": "A exportação de alunos foi concluída: :count linhas exportadas.",
     "new": "novos",
     "Choose a result before writing a comment": "Escolha um resultado antes de escrever um comentário",
+    "Deleting records": "Exclusão de registros",
+    "Enrollments can be deleted": "As matrículas podem ser excluídas",
+    "When this is off, enrollments are kept for the record: change their status to Canceled, Transferred or Refund instead.": "Quando desativado, as matrículas são mantidas no histórico: altere o status delas para Cancelada, Transferida ou Reembolsada.",
+    "Invoices can be deleted": "As faturas podem ser excluídas",
+    "When this is off, invoices are kept once they are issued, and so are the enrollments they bill.": "Quando desativado, as faturas são mantidas depois de emitidas, assim como as matrículas que elas faturam.",
     "Delete the enrollment for good?": "Excluir a matrícula definitivamente?",
     "The enrollment is deleted for good, with its attendance, its module enrollments and its invoice lines. This cannot be undone. To keep a record of a student who stopped coming or was refunded, change the status of the enrollment to Canceled, Transferred or Refund instead.": "A matrícula é excluída definitivamente, com a sua frequência, as suas matrículas nos módulos e as suas linhas de fatura. Não é possível desfazer. Para manter o registro de um aluno que deixou de vir ou foi reembolsado, altere o status da matrícula para Cancelada, Transferida ou Reembolsada."
 }

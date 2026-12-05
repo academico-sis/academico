@@ -307,6 +307,26 @@ class Enrollment extends Model implements InvoiceableModel
         return $this->course->price ?? 0;
     }
 
+    /**
+     * Whether the settings allow deleting the enrollment for good. Deleting it also deletes its invoice lines,
+     * and the invoices left without any line: an invoiced enrollment is kept when invoices cannot be deleted.
+     */
+    public function canBeDeleted(): bool
+    {
+        if (! config('settings.enrollments_can_be_deleted')) {
+            return false;
+        }
+
+        return config('settings.invoices_can_be_deleted') || ! $this->isInvoiced();
+    }
+
+    /** Whether the enrollment, or one of its module enrollments, is on an invoice */
+    public function isInvoiced(): bool
+    {
+        return $this->invoiceDetails()->exists()
+            || $this->childrenEnrollments()->whereHas('invoiceDetails')->exists();
+    }
+
     public function getTotalPaidPriceAttribute()
     {
         $total = 0;

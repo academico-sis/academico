@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Two settings, in *Settings > General settings > Features*, choose whether enrollments and invoices can be deleted for good. Both are on, as before. When enrollments cannot be deleted, staff change their status to Canceled, Transferred or Refund instead, and students who have enrollments cannot be deleted either. When invoices cannot be deleted, invoices are kept once issued, and so are the enrollments they bill, since deleting an enrollment deletes its invoice lines.
+
 ### Changed
 
 - The "Cancel enrollment" button of the enrollment page is now "Delete", since it deleted the enrollment rather than giving it the Canceled status. Its confirmation explains that the deletion cannot be undone, and that changing the status keeps a record of the enrollment. It now requires the permission to delete enrollments (`enrollments.delete`) instead of the permission to edit them, so secretaries no longer see it.

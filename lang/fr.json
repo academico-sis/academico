@@ -891,6 +891,11 @@
     "Your student export has completed and :count rows exported.": "L'export des étudiants est terminé : :count lignes exportées.",
     "new": "nouveaux",
     "Choose a result before writing a comment": "Choisissez un résultat avant d'écrire un commentaire",
+    "Deleting records": "Suppression des données",
+    "Enrollments can be deleted": "Les inscriptions peuvent être supprimées",
+    "When this is off, enrollments are kept for the record: change their status to Canceled, Transferred or Refund instead.": "Désactivé, les inscriptions sont conservées pour l'historique : changez plutôt leur statut en Annulé, Transféré ou Remboursé.",
+    "Invoices can be deleted": "Les factures peuvent être supprimées",
+    "When this is off, invoices are kept once they are issued, and so are the enrollments they bill.": "Désactivé, les factures sont conservées une fois émises, ainsi que les inscriptions qu'elles facturent.",
     "Delete the enrollment for good?": "Supprimer définitivement l'inscription ?",
     "The enrollment is deleted for good, with its attendance, its module enrollments and its invoice lines. This cannot be undone. To keep a record of a student who stopped coming or was refunded, change the status of the enrollment to Canceled, Transferred or Refund instead.": "L'inscription est supprimée définitivement, avec ses présences, ses inscriptions aux modules et ses lignes de facture. Cette action est irréversible. Pour garder la trace d'un étudiant qui a arrêté de venir ou a été remboursé, changez plutôt le statut de l'inscription en Annulé, Transféré ou Remboursé."
 }

@@ -891,6 +891,11 @@
     "Your student export has completed and :count rows exported.": "Your student export has completed and :count rows exported.",
     "new": "new",
     "Choose a result before writing a comment": "Choose a result before writing a comment",
+    "Deleting records": "Deleting records",
+    "Enrollments can be deleted": "Enrollments can be deleted",
+    "When this is off, enrollments are kept for the record: change their status to Canceled, Transferred or Refund instead.": "When this is off, enrollments are kept for the record: change their status to Canceled, Transferred or Refund instead.",
+    "Invoices can be deleted": "Invoices can be deleted",
+    "When this is off, invoices are kept once they are issued, and so are the enrollments they bill.": "When this is off, invoices are kept once they are issued, and so are the enrollments they bill.",
     "Delete the enrollment for good?": "Delete the enrollment for good?",
     "The enrollment is deleted for good, with its attendance, its module enrollments and its invoice lines. This cannot be undone. To keep a record of a student who stopped coming or was refunded, change the status of the enrollment to Canceled, Transferred or Refund instead.": "The enrollment is deleted for good, with its attendance, its module enrollments and its invoice lines. This cannot be undone. To keep a record of a student who stopped coming or was refunded, change the status of the enrollment to Canceled, Transferred or Refund instead."
 }

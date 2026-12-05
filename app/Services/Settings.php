@@ -41,6 +41,8 @@ class Settings
         'settings.courses_timezone',
         'settings.external_courses_enabled',
         'settings.attendance_reports_enabled',
+        'settings.enrollments_can_be_deleted',
+        'settings.invoices_can_be_deleted',
         'registration.picture.enabled',
         'registration.picture.mandatory',
         'registration.terms_url',

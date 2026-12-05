@@ -15,6 +15,8 @@ use UnitEnum;
  *
  *     protected static string $editPermission = 'courses.edit';      // create, edit, replicate...
  *     protected static string $deletePermission = 'courses.delete';  // delete, restore, force delete
+ *
+ * A resource whose records cannot always be deleted, whatever the permissions, overrides canDeleteRecord().
  */
 trait AuthorizesWritesWithPermissions
 {
@@ -36,6 +38,19 @@ trait AuthorizesWritesWithPermissions
             return Response::deny();
         }
 
+        if (in_array($action, ['delete', 'deleteAny', 'forceDelete', 'forceDeleteAny'], true) && ! static::canDeleteRecord($record)) {
+            return Response::deny();
+        }
+
         return parent::getAuthorizationResponse($action, $record);
+    }
+
+    /**
+     * Whether the record can be deleted, whatever the permissions of the user. Without a record (bulk deletion),
+     * whether some records of the resource can be deleted: each one is then checked on its own.
+     */
+    protected static function canDeleteRecord(?Model $record): bool
+    {
+        return true;
     }
 }
