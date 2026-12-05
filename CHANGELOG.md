@@ -18,6 +18,7 @@ Invoicing is made more reliable: invoices get a status, are kept as issued and c
 - Taxes are a rate on each invoice line, with the name of the tax. Prices are given before tax; a line without tax costs its price. At checkout, each line gets the default tax, which can be changed, and the cart shows the tax it includes. Invoices show their totals before tax, each tax and the total with tax, on their page and on their PDF, and payments are checked against the total with tax. Taxes can be marked as default in *Settings > Taxes*.
 - Two permissions: `invoices.view` (invoices, payments and their PDF) and `invoices.edit` (checkout, payments, cancellation). Administrators and secretaries have both. A migration gives them to the administrators and to the roles that could check out, which used to follow `enrollments.edit`, so that nobody loses access; the invoices and payments, until now for administrators only, are also shown to these roles.
 - The *Enrollments can be marked as paid by hand* setting, in *Settings > Invoicing* (on by default). Off, enrollments become paid only through the payments of their invoices.
+- Scholarships can have a number of places per period, with a warning when they are given beyond it, and a discount, added to the cart at checkout. The list of scholarships shows how many enrollments hold each one in the current period.
 
 ### Changed
 
@@ -32,6 +33,7 @@ Invoicing is made more reliable: invoices get a status, are kept as issued and c
 - Taxes used to be separate lines, computed once when the checkout opened, on the price of the enrollment only. A migration sets the tax rate of existing lines to 0, since it was never applied: their totals do not change.
 - Discounts at checkout apply to the whole line (price times quantity), and keep the tax of the line.
 - The invoice PDF no longer shows the course, period and level of the enrollment, which were read when the PDF was printed and changed with the enrollment: lines show what the invoice kept.
+- The scholarships can be managed before the first one exists: their page was hidden until then, so no institution could create one.
 - The administrator account created by the seeders is now `admin@academico.test` (password `secret`), like the other sample accounts, instead of a personal address. Databases seeded before keep their account and its address.
 
 ### Removed

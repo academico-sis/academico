@@ -88,7 +88,7 @@ The words used in the application, and the models that hold them in the code. La
 : A student who enrolls after the course has started is recorded as *excused* for the sessions that already took place, so that the attendance of the course stays complete.
 
 **Scholarship** (`Scholarship`)
-: A scholarship given to an enrollment. See [Invoicing and payments](features/invoicing.md#scholarships).
+: A scholarship given to an enrollment, with an optional number of places per period and an optional discount. See [Invoicing and payments](features/invoicing.md#scholarships).
 
 ## Attendance and evaluation
 

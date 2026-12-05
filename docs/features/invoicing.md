@@ -57,7 +57,10 @@ The status of an invoice follows its payments: it is computed again each time a 
 
 ## Scholarships
 
-Scholarships are attached to enrollments from the enrollment page, and listed in the *Finance* menu.
+Scholarships identify the enrollments they are given to: for example, a school that gives ten scholarships each term finds the enrollments that hold one with the *Scholarship* filter of the list of enrollments. They are created in *Settings > Scholarships*, and given to an enrollment from its page, by users who can edit enrollments.
+
+- **Places.** A scholarship may have a number of places per period. Pending and paid enrollments in a course of the period take a place. Giving the scholarship beyond its places is allowed, with a warning: the school decides. The list of scholarships shows how many enrollments hold each one in the current period.
+- **Reduction.** A scholarship is not a reduction by itself: the reduction is a [discount](../glossary.md#invoicing-and-payments). When the scholarship has a discount, the checkout adds it to the cart, on the line of the enrollment, where it can still be changed or removed. Giving a scholarship to an enrollment that is already invoiced does not change its invoice.
 
 ## Edge cases
 

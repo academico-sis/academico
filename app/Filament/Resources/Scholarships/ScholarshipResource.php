@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Scholarships;
 
 use App\Filament\Clusters\Settings\SettingsCluster;
 use App\Filament\Resources\Scholarships\Pages\ManageScholarships;
+use App\Models\Period;
 use App\Models\Scholarship;
 use BackedEnum;
 use Filament\Actions\ActionGroup;
@@ -14,6 +15,7 @@ use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\ForceDeleteBulkAction;
 use Filament\Actions\RestoreAction;
 use Filament\Actions\RestoreBulkAction;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -49,7 +51,7 @@ class ScholarshipResource extends Resource
 
     public static function canAccess(): bool
     {
-        return auth()->user()?->hasAnyRole(['admin', 'secretary']) && Scholarship::withTrashed()->exists();
+        return auth()->user()?->hasAnyRole(['admin', 'secretary']) ?? false;
     }
 
     public static function form(Schema $schema): Schema
@@ -62,6 +64,16 @@ class ScholarshipResource extends Resource
                     ->minLength(1)
                     ->maxLength(40)
                     ->unique(ignoreRecord: true),
+                TextInput::make('places')
+                    ->label(__('Places per period'))
+                    ->helperText(__('Leave empty for no limit. Staff are warned when they give the scholarship beyond its places.'))
+                    ->integer()
+                    ->minValue(1),
+                Select::make('discount_id')
+                    ->label(__('Discount'))
+                    ->relationship('discount', 'name')
+                    ->helperText(__('Added to the cart when an enrollment with this scholarship is checked out.'))
+                    ->preload(),
             ]);
     }
 
@@ -73,6 +85,14 @@ class ScholarshipResource extends Resource
                     ->label(__('Name'))
                     ->searchable()
                     ->sortable(),
+                TextColumn::make('enrollments_in_current_period')
+                    ->label(__('Enrollments in the current period'))
+                    ->state(fn (Scholarship $record): string => self::currentPeriodId() === null ? '-' : $record->enrollmentsInPeriod(self::currentPeriodId())
+                        .($record->places !== null ? ' / '.$record->places : ''))
+                    ->color(fn (Scholarship $record): ?string => self::currentPeriodId() !== null && $record->isOverbookedInPeriod(self::currentPeriodId()) ? 'danger' : null),
+                TextColumn::make('discount.name')
+                    ->label(__('Discount'))
+                    ->placeholder('-'),
             ])
             ->filters([
                 TrashedFilter::make(),
@@ -91,6 +111,11 @@ class ScholarshipResource extends Resource
                     RestoreBulkAction::make(),
                 ]),
             ]);
+    }
+
+    private static function currentPeriodId(): ?int
+    {
+        return once(fn (): ?int => Period::query()->exists() ? Period::get_default_period()->id : null);
     }
 
     public static function getPages(): array

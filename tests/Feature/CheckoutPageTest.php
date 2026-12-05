@@ -12,6 +12,7 @@ use App\Models\Invoice;
 use App\Models\InvoiceType;
 use App\Models\Paymentmethod;
 use App\Models\Period;
+use App\Models\Scholarship;
 use App\Models\Student;
 use App\Models\Tax;
 use App\Models\User;
@@ -439,6 +440,25 @@ class CheckoutPageTest extends TestCase
         $this->assertSame(120.0, $invoice->totalPrice());
         $this->assertSame(Invoice::STATUS_PAID, $invoice->status);
         $this->assertSame(2, $this->enrollment->fresh()->status_id);
+    }
+
+    public function test_the_discount_of_a_scholarship_is_added_to_the_cart(): void
+    {
+        $vat = Tax::factory()->create(['name' => 'VAT', 'value' => 20, 'default' => true]);
+        $this->enrollment->scholarships()->attach([
+            Scholarship::factory()->create(['discount_id' => Discount::factory()->create(['name' => 'Merit', 'value' => 50])->id])->id,
+            Scholarship::factory()->create()->id,
+        ]);
+
+        $checkout = Livewire::withQueryParams(['enrollment_id' => $this->enrollment->id])
+            ->test(CheckoutPage::class);
+
+        $discountLines = collect($checkout->get('data.products'))->where('product_type', Discount::class)->values();
+        $this->assertCount(1, $discountLines);
+        $this->assertSame('Merit', $discountLines[0]['product_name']);
+        $this->assertEquals(-50, $discountLines[0]['price']);
+        $this->assertSame($vat->id, $discountLines[0]['tax_id']);
+        $this->assertEquals(60, $checkout->get('data.payments.0.value'));
     }
 
     public function test_a_discount_applies_to_the_whole_line_and_keeps_its_tax(): void
