@@ -6,7 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-Invoicing is made more reliable: invoices get a status, are kept as issued and canceled rather than deleted, and an enrollment can be paid in several times. The migrations drop the price categories: back up the database before upgrading.
+Invoicing is made more reliable: invoices get a status, are kept as issued and canceled rather than deleted, and an enrollment can be paid in several times. Taxes are applied on each invoice line and printed on the PDF, invoices get their own permissions, given to secretaries, and scholarships can have places and a discount.
+
+The migrations fill in the status and reference of existing invoices, drop the price categories, reset the tax rate of existing invoice lines, which was never applied, and give the invoice permissions to the roles that could check out: back up the database before upgrading.
 
 ### Added
 
