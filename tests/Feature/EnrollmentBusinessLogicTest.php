@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Attendance;
-use App\Models\Book;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Event;
@@ -139,75 +138,5 @@ class EnrollmentBusinessLogicTest extends TestCase
         ]);
 
         $this->assertEquals(150, $enrollment->price);
-    }
-
-    public function test_has_book_for_course_returns_ok(): void
-    {
-        $course = Course::factory()->create();
-        $student = Student::factory()->create();
-        $book = Book::factory()->create();
-
-        $course->books()->attach($book);
-        $student->books()->attach($book, [
-            'code' => 'ABC',
-            'status_id' => 1,
-            'expiry_date' => now()->addYear()->format('Y-m-d'),
-        ]);
-
-        $enrollment = Enrollment::create([
-            'student_id' => $student->id,
-            'course_id' => $course->id,
-            'status_id' => 1,
-        ]);
-
-        $this->assertEquals('OK', $enrollment->fresh()->has_book_for_course);
-    }
-
-    public function test_has_book_for_course_returns_false_when_missing(): void
-    {
-        $course = Course::factory()->create();
-        $student = Student::factory()->create();
-        $book = Book::factory()->create();
-
-        $course->books()->attach($book);
-        // Student does NOT have this book
-
-        $enrollment = Enrollment::create([
-            'student_id' => $student->id,
-            'course_id' => $course->id,
-            'status_id' => 1,
-        ]);
-
-        $this->assertFalse($enrollment->fresh()->has_book_for_course);
-    }
-
-    public function test_has_book_for_course_returns_exp_when_expired(): void
-    {
-        $course = Course::factory()->create();
-        $student = Student::factory()->create();
-        $book = Book::factory()->create();
-
-        $course->books()->attach($book);
-        $student->books()->attach($book, [
-            'code' => 'ABC',
-            'status_id' => 1,
-            'expiry_date' => now()->subDay()->format('Y-m-d'),
-        ]);
-
-        $enrollment = Enrollment::create([
-            'student_id' => $student->id,
-            'course_id' => $course->id,
-            'status_id' => 1,
-        ]);
-
-        $this->assertEquals('EXP', $enrollment->fresh()->has_book_for_course);
-    }
-
-    public function test_has_book_for_course_returns_null_when_no_books(): void
-    {
-        $course = Course::factory()->create();
-        $enrollment = Enrollment::factory()->create(['course_id' => $course->id]);
-
-        $this->assertNull($enrollment->fresh()->has_book_for_course);
     }
 }

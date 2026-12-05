@@ -58,7 +58,7 @@ The words used in the application, and the models that hold them in the code. La
 : A course given for another organisation, the partner, under an agreement with a start and an expiry date. External courses have an hourly price and are reported separately. They are only shown when the feature is enabled in the settings.
 
 **Books** (`Book`)
-: The material of a course. Students can hold a book, with a code and an expiry date, and the enrollment shows whether they have the books of their course.
+: The material of a course. Students can hold a book, with a code and an expiry date, and the enrollment page lists the books of the course.
 
 ## Students and enrollments
 
