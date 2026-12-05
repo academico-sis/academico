@@ -38,7 +38,6 @@ The dashboard also shows, to users who can view enrollments, the enrollments (pa
 
 ## Open questions
 
-- Every night, Academico builds a cached copy of the internal report (`academico:build-report`). The reports read the data directly and do not use this copy. The nightly job also fails when no starting period is set in the settings.
 - The retention rate compares a period with the one created just before it, which is not always the same period of the previous year: schools with a summer term may prefer to compare with the same term a year earlier.
 
 ## In the code
@@ -47,4 +46,3 @@ The dashboard also shows, to users who can view enrollments, the enrollments (pa
 - `App\Models\Period`: retention rate (`getAcquisitionRateAttribute()`), new students.
 - Pages: `App\Filament\Pages\InternalReport`, `CoursesReport`, `LevelsAndRhythmsReport`, `GenderReport`, `ExternalReport`, `ExternalSummaryReport`, `AttendanceReport`, `AttendanceForCourseReport`, `AttendanceByLevelAndRhythmReport`.
 - Dashboard widgets: `App\Filament\Widgets\StatsOverview`, `PeriodInfo`, `DailyOverview`.
-- Cached report: `App\Services\ReportService`, `App\Console\Commands\BuildCachedReport`.

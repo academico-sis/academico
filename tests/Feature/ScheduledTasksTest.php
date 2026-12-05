@@ -33,7 +33,6 @@ class ScheduledTasksTest extends TestCase
     {
         $expected = [
             'academico:check-periods --at=00:00',
-            'academico:build-report --at=05:15',
             'academico:attendance-reminders --at=08:15',
         ];
 
