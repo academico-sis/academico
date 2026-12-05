@@ -38,9 +38,12 @@ return [
             'database' => env('DB_DATABASE', database_path('database.sqlite')),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
-            'busy_timeout' => null,
-            'journal_mode' => null,
-            'synchronous' => null,
+            // With several visitors at once, such as on a public demo: DB_BUSY_TIMEOUT=5000, DB_JOURNAL_MODE=wal
+            // and DB_SYNCHRONOUS=normal let readers and a writer work at the same time instead of failing with
+            // "database is locked".
+            'busy_timeout' => env('DB_BUSY_TIMEOUT') ?: null,
+            'journal_mode' => env('DB_JOURNAL_MODE') ?: null,
+            'synchronous' => env('DB_SYNCHRONOUS') ?: null,
             'transaction_mode' => 'DEFERRED',
         ],
 
