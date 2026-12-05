@@ -18,6 +18,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\App;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
@@ -100,18 +101,78 @@ class Enrollment extends Model implements InvoiceableModel
         return $this->status_id === 2;
     }
 
+    /** Invoices are kept as issued: marking the enrollment as unpaid leaves its invoice lines */
     public function markAsUnpaid()
     {
         $this->status_id = 1;
         $this->save();
 
-        $this->invoiceDetails()->delete();
-
         // also mark children as unpaid
         foreach ($this->childrenEnrollments as $child) {
             $child->status_id = 1;
-            $child->invoiceDetails()->delete();
             $child->save();
+        }
+    }
+
+    /**
+     * Whether the enrollment can be invoiced at checkout: it is pending, it is not the enrollment in a module (the
+     * parent course is invoiced), and it has no invoice that is not canceled, so that it is never invoiced twice.
+     * Further payments are added to the invoice it already has.
+     */
+    public function canBeCheckedOut(): bool
+    {
+        return (int) $this->status_id === 1
+            && $this->parent_id === null
+            && $this->activeInvoices()->isEmpty();
+    }
+
+    /**
+     * The invoices of the enrollment that are not canceled.
+     *
+     * @return Collection<int, Invoice>
+     */
+    public function activeInvoices(): Collection
+    {
+        return Invoice::query()
+            ->whereIn('id', $this->invoiceDetails()->select('invoice_id'))
+            ->where('status', '!=', Invoice::STATUS_CANCELLED)
+            ->orderBy('id')
+            ->get();
+    }
+
+    /**
+     * The invoice that still has something to pay, where further payments of the enrollment are recorded.
+     */
+    public function openInvoice(): ?Invoice
+    {
+        return $this->activeInvoices()->first(fn (Invoice $invoice): bool => $invoice->status !== Invoice::STATUS_PAID);
+    }
+
+    /**
+     * A pending or paid enrollment is paid when it has invoices that are not canceled, and all of them are paid.
+     * Canceled, transferred and refunded enrollments keep their status.
+     */
+    public function refreshPaymentStatus(): void
+    {
+        if (! in_array((int) $this->status_id, [1, 2], true)) {
+            return;
+        }
+
+        $invoices = $this->activeInvoices();
+        $statusId = $invoices->isNotEmpty() && $invoices->every(fn (Invoice $invoice): bool => $invoice->status === Invoice::STATUS_PAID) ? 2 : 1;
+
+        if ((int) $this->status_id !== $statusId) {
+            $this->update(['status_id' => $statusId]);
+        }
+    }
+
+    /**
+     * Cancel the invoices of the enrollment, such as when the student is refunded or does not take the course.
+     */
+    public function cancelInvoices(): void
+    {
+        foreach ($this->activeInvoices() as $invoice) {
+            $invoice->cancel();
         }
     }
 
@@ -267,28 +328,17 @@ class Enrollment extends Model implements InvoiceableModel
             return $value / 100;
         }
 
-        // if enabled, retrieve the default price category for the student
-        if (config('invoicing.price_categories_enabled') && $this->student?->price_category) {
-            $price_category = $this->student->price_category;
-
-            return $this->course->$price_category ?? 0;
-        }
-
-        // finally, we default to the course price or 0 (because some screens need a value here, it cannot be null)
+        // we default to the course price or 0 (because some screens need a value here, it cannot be null)
         return $this->course->price ?? 0;
     }
 
     /**
-     * Whether the settings allow deleting the enrollment for good. Deleting it also deletes its invoice lines,
-     * and the invoices left without any line: an invoiced enrollment is kept when invoices cannot be deleted.
+     * Whether the settings allow deleting the enrollment for good. An invoiced enrollment is always kept, since
+     * invoices are kept once issued: change its status instead.
      */
     public function canBeDeleted(): bool
     {
-        if (! config('settings.enrollments_can_be_deleted')) {
-            return false;
-        }
-
-        return config('settings.invoices_can_be_deleted') || ! $this->isInvoiced();
+        return config('settings.enrollments_can_be_deleted') && ! $this->isInvoiced();
     }
 
     /** Whether the enrollment, or one of its module enrollments, is on an invoice */

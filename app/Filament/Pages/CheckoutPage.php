@@ -26,12 +26,14 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Wizard;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\HtmlString;
+use Illuminate\Validation\ValidationException;
 
 class CheckoutPage extends Page
 {
@@ -75,6 +77,8 @@ class CheckoutPage extends Page
         // Pre-populate from enrollment
         if ($enrollmentId = request('enrollment_id')) {
             $this->enrollment = Enrollment::with(['student.user', 'student.contacts', 'course.books'])->find($enrollmentId);
+
+            abort_if($this->enrollment && ! $this->enrollment->canBeCheckedOut(), 403);
 
             if ($this->enrollment) {
                 // Add default fees
@@ -227,6 +231,7 @@ class CheckoutPage extends Page
                                         ])
                                         ->columns(9)
                                         ->defaultItems(1)
+                                        ->minItems(1)
                                         ->addActionLabel(__('Add Product'))
                                         ->reorderable(false)
                                         ->extraItemActions([
@@ -316,20 +321,6 @@ class CheckoutPage extends Page
                                         ->live()
                                         ->afterStateUpdated(fn ($state, $set, $get) => $this->addFee($state, $set, $get))
                                         ->visible(fn () => ! config('invoicing.invoices_contain_enrollments_only')),
-                                    Section::make(__('Price category'))
-                                        ->visible(fn () => config('invoicing.price_categories_enabled') && $this->enrollment)
-                                        ->schema([
-                                            Placeholder::make('price_category_buttons')
-                                                ->label(__('Price category'))
-                                                ->hiddenLabel()
-                                                ->content(fn () => new HtmlString(
-                                                    '<div class="flex flex-col gap-2">'
-                                                    .'<button type="button" wire:click="setPriceCategory(\'price\')" class="fi-btn fi-btn-size-sm fi-color-gray rounded-lg px-3 py-1.5 text-sm font-medium text-gray-700 bg-white shadow-sm ring-1 ring-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-200 dark:ring-gray-600">'.__('Price A').' ('.($this->enrollment?->course?->price ?? 0).')</button>'
-                                                    .'<button type="button" wire:click="setPriceCategory(\'price_b\')" class="fi-btn fi-btn-size-sm fi-color-gray rounded-lg px-3 py-1.5 text-sm font-medium text-gray-700 bg-white shadow-sm ring-1 ring-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-200 dark:ring-gray-600">'.__('Price B').' ('.($this->enrollment?->course?->price_b ?? 0).')</button>'
-                                                    .'<button type="button" wire:click="setPriceCategory(\'price_c\')" class="fi-btn fi-btn-size-sm fi-color-gray rounded-lg px-3 py-1.5 text-sm font-medium text-gray-700 bg-white shadow-sm ring-1 ring-gray-300 hover:bg-gray-50 dark:bg-gray-800 dark:text-gray-200 dark:ring-gray-600">'.__('Price C').' ('.($this->enrollment?->course?->price_c ?? 0).')</button>'
-                                                    .'</div>'
-                                                )),
-                                        ]),
                                 ]),
                         ]),
 
@@ -353,11 +344,12 @@ class CheckoutPage extends Page
                                                 ->options(Paymentmethod::pluck('name', 'code'))
                                                 ->searchable()
                                                 ->preload()
-                                                ->required(fn () => ! config('invoicing.allow_empty_payment_methods')),
+                                                ->required(fn (Get $get): bool => ! config('invoicing.allow_empty_payment_methods') && (float) $get('value') > 0),
                                             TextInput::make('value')
                                                 ->label(__('Amount'))
                                                 ->numeric()
                                                 ->required()
+                                                ->minValue(0)
                                                 ->step(0.01)
                                                 ->live(onBlur: true)
                                                 ->prefix(config('academico.currency_position') === 'before' ? config('academico.currency_symbol') : null)
@@ -401,6 +393,7 @@ class CheckoutPage extends Page
                                         ->label(__('Invoice Type'))
                                         ->options(InvoiceType::pluck('name', 'id'))
                                         ->required()
+                                        ->exists(InvoiceType::class, 'id')
                                         ->preload(),
                                     DatePicker::make('date')
                                         ->label(__('Date'))
@@ -409,6 +402,8 @@ class CheckoutPage extends Page
                                     TextInput::make('receipt_number')
                                         ->label(__('Receipt Number'))
                                         ->maxLength(255)
+                                        ->required()
+                                        ->unique(Invoice::class, 'receipt_number')
                                         ->visible(fn () => config('invoicing.invoice_numbering') === 'manual'),
                                     TextInput::make('invoice_comment')
                                         ->label(__('Comment'))
@@ -471,26 +466,6 @@ class CheckoutPage extends Page
 
         $set('products', $products);
         $set('add_fee', null);
-    }
-
-    public function setPriceCategory(string $field): void
-    {
-        if (! $this->enrollment) {
-            return;
-        }
-
-        $course = $this->enrollment->course;
-        $newPrice = $course->$field ?? 0;
-
-        $products = $this->data['products'] ?? [];
-        foreach ($products as $key => $product) {
-            if (($product['product_type'] ?? '') === Enrollment::class && (int) ($product['product_id'] ?? 0) === $this->enrollment->id) {
-                $products[$key]['price'] = $newPrice;
-                break;
-            }
-        }
-
-        $this->data['products'] = $products;
     }
 
     protected function getFormattedTotal(?array $products = null): string
@@ -559,12 +534,61 @@ class CheckoutPage extends Page
             .'</table>';
     }
 
+    /**
+     * The total of the cart, in cents, each line rounded to the cent.
+     *
+     * @param  array<array-key, array<string, mixed>>  $products
+     */
+    protected function cartTotalInCents(array $products): int
+    {
+        return (int) collect($products)->sum(fn (array $product): int => (int) round(
+            (int) round((float) ($product['price'] ?? 0) * 100) * (float) ($product['quantity'] ?? 1)
+        ));
+    }
+
+    /**
+     * Checks that the form cannot express: the cart bills this enrollment, once, and the payments do not exceed
+     * the total, since Academico does not keep credit for a client.
+     *
+     * @param  array<string, mixed>  $data
+     *
+     * @throws ValidationException
+     */
+    protected function validateCart(array $data): void
+    {
+        $enrollmentLines = collect($data['products'] ?? [])
+            ->filter(fn (array $product): bool => ($product['product_type'] ?? null) === Enrollment::class);
+
+        if ($enrollmentLines->count() !== 1 || (int) $enrollmentLines->first()['product_id'] !== $this->enrollment->id) {
+            throw ValidationException::withMessages([
+                'data.products' => __('The cart must contain the enrollment, once.'),
+            ]);
+        }
+
+        $paidInCents = (int) collect($data['payments'] ?? [])->sum(fn (array $payment): int => (int) round((float) ($payment['value'] ?? 0) * 100));
+
+        if ($paidInCents > $this->cartTotalInCents($data['products'])) {
+            throw ValidationException::withMessages([
+                'data.payments' => __('The payments cannot exceed the total of the invoice.'),
+            ]);
+        }
+    }
+
     public function submit(): void
     {
-        $data = $this->data;
+        $data = $this->form->getState();
+
+        $this->validateCart($data);
 
         try {
             $invoice = DB::transaction(function () use ($data) {
+                // the enrollment is locked, so that two checkouts at the same time cannot both invoice it
+                $enrollment = Enrollment::query()->lockForUpdate()->findOrFail($this->enrollment->id);
+
+                if (! $enrollment->canBeCheckedOut()) {
+                    throw new \DomainException('The enrollment #'.$enrollment->id.' cannot be checked out.');
+                }
+
                 // 1. Create the Invoice
                 $invoice = Invoice::create([
                     'client_name' => $data['client_name'],
@@ -622,8 +646,8 @@ class CheckoutPage extends Page
                     ]);
                 }
 
-                // 5. Mark products as paid if invoice is fully paid
-                $this->markPaidProductsIfFullyPaid($invoice);
+                // 5. The status of the invoice, and of the enrollment, follows its payments
+                $invoice->refresh()->refreshStatus();
 
                 return $invoice;
             });
@@ -647,23 +671,6 @@ class CheckoutPage extends Page
                 ->title(__('An error occurred while creating the invoice.'))
                 ->danger()
                 ->send();
-        }
-    }
-
-    protected function markPaidProductsIfFullyPaid(Invoice $invoice): void
-    {
-        $invoice->load(['invoiceDetails', 'payments']);
-
-        if ($invoice->totalPrice() <= 0 || $invoice->totalPrice() > $invoice->paidTotal()) {
-            return;
-        }
-
-        // Mark enrollments as paid
-        foreach ($invoice->enrollments as $detail) {
-            $enrollment = $detail->product;
-            if ($enrollment instanceof Enrollment) {
-                $enrollment->update(['status_id' => 2]);
-            }
         }
     }
 }

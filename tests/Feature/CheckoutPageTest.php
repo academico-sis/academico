@@ -3,8 +3,11 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\CheckoutPage;
+use App\Filament\Resources\Enrollments\Pages\ViewEnrollment;
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\Fee;
+use App\Models\Invoice;
 use App\Models\InvoiceType;
 use App\Models\Paymentmethod;
 use App\Models\Period;
@@ -13,7 +16,9 @@ use App\Models\User;
 use App\Models\Year;
 use App\Services\Settings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
@@ -41,6 +46,8 @@ class CheckoutPageTest extends TestCase
             ['id' => 1, 'name' => json_encode(['fr' => 'Pending'])],
             ['id' => 2, 'name' => json_encode(['fr' => 'Paid'])],
             ['id' => 3, 'name' => json_encode(['fr' => 'Cancelled'])],
+            ['id' => 4, 'name' => json_encode(['fr' => 'Transferred'])],
+            ['id' => 5, 'name' => json_encode(['fr' => 'Refund'])],
         ]);
 
         $year = Year::factory()->create();
@@ -228,5 +235,207 @@ class CheckoutPageTest extends TestCase
         $component->call('submit');
 
         $this->assertDatabaseHas('invoices', ['client_name' => 'Test Client', 'receipt_number' => 'R-0042']);
+    }
+
+    /**
+     * @return array<string, array{int}>
+     */
+    public static function statusesThatCannotBeCheckedOut(): array
+    {
+        return ['paid' => [2], 'canceled' => [3], 'transferred' => [4], 'refunded' => [5]];
+    }
+
+    #[DataProvider('statusesThatCannotBeCheckedOut')]
+    public function test_only_pending_enrollments_can_be_checked_out(int $statusId): void
+    {
+        $this->enrollment->update(['status_id' => $statusId]);
+
+        $this->get(route('filament.admin.resources.enrollments.view', $this->enrollment))
+            ->assertSuccessful()
+            ->assertDontSee(__('Checkout enrollment'));
+        $this->get(CheckoutPage::getUrl(['enrollment_id' => $this->enrollment->id]))
+            ->assertForbidden();
+    }
+
+    public function test_module_enrollments_are_checked_out_with_their_parent_course(): void
+    {
+        $module = Course::factory()->create(['period_id' => $this->period->id, 'parent_course_id' => $this->course->id]);
+        $moduleEnrollment = Enrollment::create([
+            'student_id' => $this->enrollment->student_id,
+            'course_id' => $module->id,
+            'parent_id' => $this->enrollment->id,
+            'status_id' => 1,
+        ]);
+
+        $this->get(CheckoutPage::getUrl(['enrollment_id' => $moduleEnrollment->id]))
+            ->assertForbidden();
+    }
+
+    public function test_an_enrollment_is_invoiced_once(): void
+    {
+        $checkout = $this->checkout(payment: 40);
+
+        $checkout->call('submit');
+
+        $this->get(CheckoutPage::getUrl(['enrollment_id' => $this->enrollment->id]))->assertForbidden();
+        $this->get(route('filament.admin.resources.enrollments.view', $this->enrollment))
+            ->assertDontSee(__('Checkout enrollment'));
+
+        // a checkout opened before the first one was saved cannot invoice the enrollment again
+        $this->checkout(payment: 100)->call('submit');
+        $checkout->call('submit');
+
+        $this->assertDatabaseCount('invoices', 1);
+    }
+
+    public function test_an_enrollment_whose_invoice_was_canceled_can_be_checked_out_again(): void
+    {
+        $this->checkout(payment: 100)->call('submit');
+        Invoice::sole()->cancel(enrollmentStatusId: 1);
+
+        $this->get(CheckoutPage::getUrl(['enrollment_id' => $this->enrollment->id]))->assertSuccessful();
+    }
+
+    public function test_the_invoice_data_and_payments_are_validated(): void
+    {
+        $this->checkout(payment: 100)
+            ->set('data.client_name', '')
+            ->set('data.invoice_type_id', null)
+            ->set('data.payments', [['payment_method' => null, 'value' => 100, 'date' => now()->format('Y-m-d')]])
+            ->call('submit')
+            ->assertHasFormErrors(['client_name' => 'required', 'invoice_type_id' => 'required', 'payments.0.payment_method' => 'required']);
+
+        $this->checkout(payment: -10)
+            ->call('submit')
+            ->assertHasFormErrors(['payments.0.value']);
+
+        $this->checkout(payment: 100)
+            ->set('data.invoice_type_id', $this->invoiceType->id + 1)
+            ->call('submit')
+            ->assertHasFormErrors(['invoice_type_id']);
+
+        $this->assertDatabaseCount('invoices', 0);
+    }
+
+    public function test_payments_without_a_payment_method_can_be_allowed(): void
+    {
+        config(['invoicing.allow_empty_payment_methods' => true]);
+
+        $this->checkout(payment: 100)
+            ->set('data.payments.0.payment_method', null)
+            ->call('submit')
+            ->assertHasNoFormErrors();
+
+        $this->assertDatabaseCount('payments', 1);
+    }
+
+    public function test_the_payments_cannot_exceed_the_total(): void
+    {
+        $this->checkout(payment: 100.01)
+            ->call('submit')
+            ->assertHasErrors(['data.payments']);
+
+        $this->assertDatabaseCount('invoices', 0);
+    }
+
+    public function test_the_cart_must_bill_the_enrollment(): void
+    {
+        $fee = Fee::factory()->create();
+
+        $this->checkout(payment: 100)
+            ->set('data.products', [$this->line(['product_type' => Fee::class, 'product_id' => $fee->id])])
+            ->call('submit')
+            ->assertHasErrors(['data.products']);
+
+        $otherEnrollment = Enrollment::create(['student_id' => Student::factory()->create()->id, 'course_id' => $this->course->id, 'status_id' => 1]);
+        $this->checkout(payment: 100)
+            ->set('data.products', [$this->line(['product_id' => $otherEnrollment->id])])
+            ->call('submit')
+            ->assertHasErrors(['data.products']);
+
+        $this->assertDatabaseCount('invoices', 0);
+    }
+
+    public function test_an_enrollment_can_be_paid_in_several_times(): void
+    {
+        $this->checkout(payment: 40)->call('submit');
+
+        $invoice = Invoice::sole();
+        $this->assertSame(Invoice::STATUS_PARTIALLY_PAID, $invoice->status);
+        $this->assertSame(1, $this->enrollment->fresh()->status_id);
+
+        Livewire::test(ViewEnrollment::class, ['record' => $this->enrollment->id])
+            ->callAction('add_payment', ['payment_method' => $this->paymentMethod->code, 'value' => 60.01, 'date' => now()->format('Y-m-d')])
+            ->assertHasFormErrors(['value']);
+        Livewire::test(ViewEnrollment::class, ['record' => $this->enrollment->id])
+            ->callAction('add_payment', ['payment_method' => $this->paymentMethod->code, 'value' => 60, 'date' => now()->format('Y-m-d')])
+            ->assertHasNoFormErrors();
+
+        $this->assertSame(Invoice::STATUS_PAID, $invoice->fresh()->status);
+        $this->assertSame(2, $this->enrollment->fresh()->status_id);
+        Livewire::test(ViewEnrollment::class, ['record' => $this->enrollment->id])
+            ->assertActionHidden('add_payment');
+    }
+
+    public function test_an_enrollment_billed_nothing_is_paid(): void
+    {
+        $this->checkout(payment: 0)
+            ->set('data.products', [$this->line(['price' => 0])])
+            ->set('data.payments.0.payment_method', null)
+            ->call('submit')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame(Invoice::STATUS_PAID, Invoice::sole()->status);
+        $this->assertSame(2, $this->enrollment->fresh()->status_id);
+        $this->assertDatabaseCount('payments', 0);
+    }
+
+    public function test_manual_receipt_numbers_are_required_and_unique(): void
+    {
+        config(['invoicing.invoice_numbering' => 'manual']);
+        Invoice::factory()->create(['receipt_number' => 'R-0042']);
+
+        $this->checkout(payment: 100)
+            ->call('submit')
+            ->assertHasFormErrors(['receipt_number' => 'required']);
+
+        $this->checkout(payment: 100)
+            ->set('data.receipt_number', 'R-0042')
+            ->call('submit')
+            ->assertHasFormErrors(['receipt_number' => 'unique']);
+
+        $this->assertDatabaseCount('invoices', 1);
+    }
+
+    /**
+     * A checkout of the enrollment at the price of the course, with one payment.
+     */
+    private function checkout(float $payment): Testable
+    {
+        return Livewire::withQueryParams(['enrollment_id' => $this->enrollment->id])
+            ->test(CheckoutPage::class)
+            ->set('data.products', [$this->line()])
+            ->set('data.payments', [['payment_method' => $this->paymentMethod->code, 'value' => $payment, 'date' => now()->format('Y-m-d')]])
+            ->set('data.client_name', 'Test Client')
+            ->set('data.invoice_type_id', $this->invoiceType->id)
+            ->set('data.date', now()->format('Y-m-d'));
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     * @return array<string, mixed>
+     */
+    private function line(array $attributes = []): array
+    {
+        return [
+            'product_name' => $this->course->name,
+            'product_code' => '',
+            'product_type' => Enrollment::class,
+            'product_id' => $this->enrollment->id,
+            'price' => 100,
+            'quantity' => 1,
+            'comment' => '',
+            ...$attributes,
+        ];
     }
 }

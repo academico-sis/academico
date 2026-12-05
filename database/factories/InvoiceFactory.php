@@ -15,6 +15,7 @@ class InvoiceFactory extends Factory
     public function definition(): array
     {
         return [
+            'date' => now()->toDateString(),
             'client_name' => fake()->name(),
             'client_idnumber' => fake()->numerify('########'),
             'client_address' => fake()->address(),

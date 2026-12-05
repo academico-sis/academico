@@ -87,9 +87,6 @@ The words used in the application, and the models that hold them in the code. La
 **Late enrollment**
 : A student who enrolls after the course has started is recorded as *excused* for the sessions that already took place, so that the attendance of the course stays complete.
 
-**Price category**
-: When the feature is enabled, a course has up to three prices, and each student has a category that tells which one applies to them.
-
 **Scholarship** (`Scholarship`)
 : A scholarship given to an enrollment. See [Invoicing and payments](features/invoicing.md#scholarships).
 

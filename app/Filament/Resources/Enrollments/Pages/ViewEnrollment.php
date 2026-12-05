@@ -11,11 +11,13 @@ use App\Filament\Resources\Enrollments\EnrollmentResource;
 use App\Filament\Resources\Enrollments\RelationManagers\EnrollmentCommentsRelationManager;
 use App\Filament\Resources\Enrollments\RelationManagers\ScholarshipsRelationManager;
 use App\Filament\Resources\Invoices\InvoiceResource;
+use App\Filament\Resources\Invoices\RelationManagers\PaymentsRelationManager;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Schemas\Components\Actions;
@@ -23,14 +25,24 @@ use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Livewire;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Colors\Color;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\HtmlString;
 
 class ViewEnrollment extends ViewRecord
 {
     protected static string $resource = EnrollmentResource::class;
+
+    /**
+     * Canceled and refunded enrollments no longer owe anything: changing the status to one of them offers to cancel
+     * their invoices. Transferred enrollments keep them, since the payment usually follows the student.
+     *
+     * @var list<int>
+     */
+    private const STATUSES_THAT_CANCEL_INVOICES = [3, 5];
 
     protected function getHeaderActions(): array
     {
@@ -40,7 +52,27 @@ class ViewEnrollment extends ViewRecord
                 ->icon('heroicon-o-shopping-cart')
                 ->color('success')
                 ->url(CheckoutPage::getUrl(['enrollment_id' => $this->record->id]))
-                ->visible(fn () => $this->record->status_id !== 2 && auth()->user()?->can('enrollments.edit')),
+                ->visible(fn (): bool => $this->record->canBeCheckedOut() && (bool) auth()->user()?->can('enrollments.edit')),
+
+            Action::make('add_payment')
+                ->label(__('Add a payment'))
+                ->icon('heroicon-o-banknotes')
+                ->color('success')
+                ->visible(fn (): bool => $this->record->openInvoice() !== null && (bool) auth()->user()?->can('enrollments.edit'))
+                ->modalDescription(fn (): string => __('The payment is recorded on the invoice :reference.', ['reference' => (string) $this->record->openInvoice()?->invoice_reference]))
+                ->fillForm(fn (): array => [
+                    'value' => max(0, (int) $this->record->openInvoice()?->remainingInCents()) / 100,
+                    'date' => now()->toDateString(),
+                ])
+                ->schema(fn (): array => ($openInvoice = $this->record->openInvoice()) ? PaymentsRelationManager::paymentFields($openInvoice) : [])
+                ->action(function (array $data): void {
+                    $this->record->openInvoice()?->payments()->create([
+                        ...$data,
+                        'responsable_id' => auth()->id(),
+                    ]);
+                    $this->record->refresh();
+                    $this->refreshFormData(['status_id']);
+                }),
 
             Action::make('edit_price')
                 ->label(__('Price'))
@@ -66,16 +98,28 @@ class ViewEnrollment extends ViewRecord
                 ->label(__('Status'))
                 ->icon('heroicon-o-arrow-path')
                 ->visible(fn (): bool => EnrollmentResource::canEdit($this->record))
-                ->fillForm(fn () => ['status_id' => $this->record->status_id])
+                ->fillForm(fn () => ['status_id' => $this->record->status_id, 'cancel_invoices' => true])
                 ->form([
                     Select::make('status_id')
                         ->label(__('Status'))
                         ->relationship('enrollmentStatus', 'name')
                         ->required()
-                        ->preload(),
+                        ->preload()
+                        ->live(),
+                    Toggle::make('cancel_invoices')
+                        ->label(__('Also cancel the invoices of the enrollment'))
+                        ->helperText(__('Their payments are kept. Turn this off to keep the invoices, for example when the school keeps what was paid.'))
+                        ->visible(fn (Get $get): bool => in_array((int) $get('status_id'), self::STATUSES_THAT_CANCEL_INVOICES, true)
+                            && $this->record->activeInvoices()->isNotEmpty()),
                 ])
                 ->action(function (array $data) {
-                    $this->record->update(['status_id' => $data['status_id']]);
+                    DB::transaction(function () use ($data): void {
+                        $this->record->update(['status_id' => $data['status_id']]);
+
+                        if (in_array((int) $data['status_id'], self::STATUSES_THAT_CANCEL_INVOICES, true) && ($data['cancel_invoices'] ?? false)) {
+                            $this->record->cancelInvoices();
+                        }
+                    });
                     $this->refreshFormData(['status_id']);
                 }),
 
@@ -87,7 +131,7 @@ class ViewEnrollment extends ViewRecord
 
             DeleteAction::make()
                 ->modalHeading(__('Delete the enrollment for good?'))
-                ->modalDescription(__('The enrollment is deleted for good, with its attendance, its module enrollments and its invoice lines. This cannot be undone. To keep a record of a student who stopped coming or was refunded, change the status of the enrollment to Canceled, Transferred or Refund instead.'))
+                ->modalDescription(__('The enrollment is deleted for good, with its attendance and its module enrollments. This cannot be undone. To keep a record of a student who stopped coming or was refunded, change the status of the enrollment to Canceled, Transferred or Refund instead.'))
                 ->successRedirectUrl(EnrollmentResource::getUrl('index')),
         ];
     }
@@ -112,17 +156,23 @@ class ViewEnrollment extends ViewRecord
             $invoice->load(['invoiceDetails', 'payments', 'invoiceType']);
             $ref = e($invoice->invoice_reference);
             $date = $invoice->date?->format('d/m/Y') ?? '-';
+            $status = '<span class="text-xs font-medium">'.e($invoice->status_label).'</span>';
             $total = $formatCurrency($invoice->totalPrice());
             $paid = $formatCurrency($invoice->paidTotal());
             $balance = $invoice->balance;
             $balanceFormatted = $formatCurrency($balance);
-            $balanceColor = $balance > 0 ? 'text-danger-600 dark:text-danger-400' : 'text-success-600 dark:text-success-400';
+            $balanceColor = match (true) {
+                $invoice->isCancelled() => 'text-gray-500 line-through',
+                $balance > 0 => 'text-danger-600 dark:text-danger-400',
+                default => 'text-success-600 dark:text-success-400',
+            };
 
             $refCell = '<a href="'.e(InvoiceResource::getUrl('view', ['record' => $invoice])).'" class="text-primary-600 hover:underline dark:text-primary-400">'.$ref.'</a>';
 
             $rows .= '<tr class="border-b border-gray-200 dark:border-gray-700">'
                 .'<td class="px-3 py-2">'.$refCell.'</td>'
                 .'<td class="px-3 py-2">'.$date.'</td>'
+                .'<td class="px-3 py-2">'.$status.'</td>'
                 .'<td class="px-3 py-2 text-right">'.$total.'</td>'
                 .'<td class="px-3 py-2 text-right">'.$paid.'</td>'
                 .'<td class="px-3 py-2 text-right '.$balanceColor.'">'.$balanceFormatted.'</td>'
@@ -133,6 +183,7 @@ class ViewEnrollment extends ViewRecord
             .'<thead><tr class="border-b border-gray-300 dark:border-gray-600">'
             .'<th class="px-3 py-2 text-left font-medium">'.__('Invoice #').'</th>'
             .'<th class="px-3 py-2 text-left font-medium">'.__('Date').'</th>'
+            .'<th class="px-3 py-2 text-left font-medium">'.__('Status').'</th>'
             .'<th class="px-3 py-2 text-right font-medium">'.__('Total').'</th>'
             .'<th class="px-3 py-2 text-right font-medium">'.__('Paid').'</th>'
             .'<th class="px-3 py-2 text-right font-medium">'.__('Balance').'</th>'

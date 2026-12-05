@@ -97,7 +97,7 @@ class Student extends Model implements HasMedia
         }
 
         $enrollment = DB::transaction(function () use ($course): Enrollment {
-            // the price is left empty so that it follows the course price and the student's price category
+            // the price is left empty so that it follows the course price
             $enrollment = Enrollment::create([
                 'student_id' => $this->id,
                 'course_id' => $course->id,

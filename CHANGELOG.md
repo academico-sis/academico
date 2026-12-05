@@ -6,9 +6,32 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+Invoicing is made more reliable: invoices get a status, are kept as issued and canceled rather than deleted, and an enrollment can be paid in several times. The migrations drop the price categories: back up the database before upgrading.
+
+### Added
+
+- Invoices have a status: *Unpaid*, *Partially paid*, *Paid* or *Canceled*, shown and filterable in the list of invoices, and on the enrollment page. A migration computes the status of existing invoices from their lines and payments, and leaves the statuses of enrollments as they are.
+- *Cancel the invoice*, on the invoice page and in the list of invoices. A canceled invoice keeps its number and its payments. The action asks for the new status of the enrollment it bills (such as *Pending*, to check it out again), and keeps the current one by default.
+- Changing the status of an invoiced enrollment to *Canceled* or *Refund* offers to cancel its invoices too (on by default).
+- *Add a payment* on the enrollment page, for users who can edit enrollments, while its invoice is not paid in full. Payments can also be added from the invoice page, which no longer needs the edit page.
+- New institutions get a default invoice type, *FAC*: the checkout could not be used without one.
+
 ### Changed
 
+- The status of an invoice, and the paid status of its enrollments, are computed again each time a payment is added, corrected or removed. Paying in several times used to leave the enrollment pending. Canceled, transferred and refunded enrollments are never changed by a payment, and an invoice of 0 is paid.
+- Amounts are added up in cents: an invoice paid to the cent could stay unpaid because of rounding errors.
+- Payments can no longer exceed the total of the invoice, at checkout and afterwards.
+- Checkout is only offered, and only accepted, for a pending enrollment that has no invoice that is not canceled, and that is not the enrollment in a module: canceled, transferred and refunded enrollments could be invoiced, and an enrollment could be invoiced twice.
+- The checkout is validated when it is saved: an invoice could be saved without client, invoice type or payment method, which then broke the list of invoices. The cart must contain the enrollment, and manual receipt numbers are required and unique.
+- The reference of an invoice is given when it is issued, and kept: switching to manual numbering, or renaming an invoice type, no longer changes the references of existing invoices. A migration stores the reference that each invoice showed until now. With automatic numbering, the year of the reference is the year of the invoice date instead of the day it was entered, and two checkouts saved at the same time can no longer get the same number.
+- Invoices are kept as issued: their lines, client, type, number and date can no longer be changed. To correct an invoice, cancel it and check out the enrollment again.
+- An enrollment that is on an invoice can no longer be deleted, and deleting an enrollment no longer deletes invoice lines.
 - The administrator account created by the seeders is now `admin@academico.test` (password `secret`), like the other sample accounts, instead of a personal address. Databases seeded before keep their account and its address.
+
+### Removed
+
+- Deleting invoices, and the *Invoices can be deleted* setting: deleting an invoice left its enrollment paid, lost its payments and gave its number to the next invoice. Cancel the invoice instead.
+- Price categories: the prices B and C of courses, the category of students and the *Price categories* setting, made for a single institution. When the setting was on, a migration stores the price of the student's category on each enrollment that followed it, so that its price does not change.
 
 ## [4.2.0] - 2026-12-05
 

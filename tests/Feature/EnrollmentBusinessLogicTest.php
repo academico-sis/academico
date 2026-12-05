@@ -150,29 +150,8 @@ class EnrollmentBusinessLogicTest extends TestCase
         $this->assertEquals(2, $enrollment->fresh()->absence_count);
     }
 
-    public function test_price_uses_student_price_category_when_enabled(): void
-    {
-        config()->set('invoicing.price_categories_enabled', true);
-
-        $course = Course::factory()->create(['price' => 100]);
-        // Set price_b on the course
-        $course->update(['price_b' => 80]);
-
-        $student = Student::factory()->create(['price_category' => 'price_b']);
-
-        $enrollment = Enrollment::create([
-            'student_id' => $student->id,
-            'course_id' => $course->id,
-            'status_id' => 1,
-        ]);
-
-        $this->assertEquals(80, $enrollment->price);
-    }
-
     public function test_price_falls_back_to_course_price(): void
     {
-        config()->set('invoicing.price_categories_enabled', false);
-
         $course = Course::factory()->create(['price' => 150]);
         $enrollment = Enrollment::factory()->create([
             'course_id' => $course->id,

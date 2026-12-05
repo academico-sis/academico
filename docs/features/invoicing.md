@@ -1,6 +1,6 @@
 # Invoicing and payments
 
-The checkout turns an enrollment into an invoice, and records what the student paid. Academico keeps the invoices and payments, prints the invoices as PDF, and marks the enrollment as paid once the invoice is paid in full.
+The checkout turns an enrollment into an invoice, and records what the student paid. Academico keeps the invoices and payments, prints the invoices as PDF, and marks the enrollment as paid once its invoice is paid in full.
 
 Academico is not accounting software: it records what the school billed and received for its courses, so that the secretary knows who has paid. Accounting itself is left to the tools of the school.
 
@@ -10,7 +10,7 @@ At the front desk, the secretary must bill a student in a minute: the course, pe
 
 ## How it works
 
-Checkout is opened from the page of an unpaid enrollment, by users who can edit enrollments. It has three steps.
+Checkout is opened from the page of a pending enrollment that has no invoice yet (or only canceled ones), by users who can edit enrollments. Enrollments in a module are invoiced with their parent course. It has three steps.
 
 1. **Cart.** It starts with:
    - the [fees](../glossary.md#invoicing-and-payments) marked as default, such as a registration fee;
@@ -18,25 +18,40 @@ Checkout is opened from the page of an unpaid enrollment, by users who can edit 
    - the books of the course, when the *Add the course books to the cart at checkout* setting is on (it is by default);
    - the taxes marked as default, computed on the price of the enrollment.
 
-   The secretary can change prices and quantities, add a book, a fee, a discount (a percentage of a line, added as a negative line) or a tax, and, when price categories are on, switch the enrollment to price A, B or C.
-2. **Invoice data.** The client is filled in from the student: name, email, phone, ID number and address. The secretary can change it, for example to bill an employer, and chooses the invoice type and date. With manual numbering, the receipt number is entered here.
-3. **Payment.** One or more payments, each with a payment method, an amount and a date. The first payment is filled in with the total.
+   The secretary can change prices and quantities, add a book, a fee, a discount (a percentage of a line, added as a negative line) or a tax. The cart must contain the enrollment.
+2. **Invoice data.** The client is filled in from the student: name, email, phone, ID number and address. The secretary can change it, for example to bill an employer, and chooses the invoice type and date. With manual numbering, the receipt number is entered here: it is required, and must not be used by another invoice.
+3. **Payment.** One or more payments, each with a payment method, an amount and a date. The first payment is filled in with the total; the secretary lowers it when the student pays a deposit.
 
-Saving creates the invoice, its lines and its payments. When the payments cover the total, the enrollment becomes *paid*.
+Everything is checked again when the checkout is saved. Saving creates the invoice, its lines and its payments, and gives the invoice its number.
 
-Invoices and payments are listed in the *Accounting* menu, which is shown when *Show invoices and payments* is on in the settings. From an invoice, staff can download the PDF, edit the client and the lines, and add or remove payments.
+While the invoice is not paid in full, the enrollment page shows *Add a payment*, for users who can edit enrollments: the payment is recorded on the invoice, and is filled in with what remains to be paid.
+
+Invoices and payments are listed in the *Accounting* menu, which is shown when *Show invoices and payments* is on in the settings. From an invoice, administrators can download the PDF, add, correct or remove payments, and cancel the invoice.
+
+## Invoice statuses
+
+| Status | Meaning |
+|---|---|
+| Unpaid | Nothing was paid yet. |
+| Partially paid | The payments cover part of the total. |
+| Paid | The payments cover the total. An invoice of 0, such as a course given for free, is paid. |
+| Canceled | Nothing is owed on the invoice any more. It keeps its number and its payments. |
+
+The status of an invoice follows its payments: it is computed again each time a payment is added, corrected or removed. Only the cancellation is chosen by hand.
 
 ## Rules
 
-- **An enrollment is paid when its invoice is paid in full.** A partial payment leaves the enrollment *pending*.
-- **Invoice numbers.** With automatic numbering, invoices are numbered from 1 for each invoice type and each year, and referenced by the name of the type, the year and the number: `FA26-7` is the 7th invoice of type *FA* in 2026. With manual numbering, the reference is the receipt number entered at checkout, for schools whose receipts are numbered outside Academico.
+- **An enrollment is paid when its invoices are paid in full.** Each time the status of an invoice changes, its pending or paid enrollments become *paid* when all their invoices that are not canceled are paid, and *pending* otherwise. Canceled, transferred and refunded enrollments are never changed by a payment.
+- **An enrollment is invoiced once.** Checkout is not offered for an enrollment that has an invoice that is not canceled: further payments go to that invoice.
+- **Payments never exceed the total of the invoice.** Academico does not keep credit for a client, so an overpayment could not be accounted for.
+- **Amounts are added up in cents**, so that an invoice paid to the cent has a balance of exactly 0.
+- **Invoices are kept as issued.** The lines, client, type, date and number of an invoice cannot be changed, and invoices cannot be deleted. To correct an invoice, cancel it and check out the enrollment again.
+- **Canceling.** The *Cancel the invoice* action asks for the new status of the enrollments the invoice bills, if any: they keep their status when none is chosen. Choose *Pending* to check the enrollment out again. Canceling cannot be undone. Changing the status of an enrollment to *Canceled* or *Refund* offers, the other way round, to cancel its invoices (on by default); see [Enrollments](enrollments.md#statuses).
+- **Invoice numbers.** With automatic numbering, invoices are numbered from 1 for each invoice type and each year of their date, and referenced by the name of the type, the year and the number: `FA26-7` is the 7th invoice of type *FA* in 2026. With manual numbering, the reference is the receipt number entered at checkout, for schools whose receipts are numbered outside Academico. The reference is given when the invoice is issued, and kept: changing the numbering setting or renaming an invoice type does not change the references of existing invoices. Two checkouts saved at the same time cannot get the same number.
+- **A default invoice type.** New institutions get an invoice type named *FAC*.
 - **The invoice PDF is printed in the institution language,** with the name, address, tax ID and phone of the institution, the footer of the settings, and the notes of the invoice type.
 - **Invoices keep what was billed.** Each line stores its name, price and quantity at the time of the checkout: changing the price of a course or a fee later does not change existing invoices.
 - **Payment method.** Each payment needs a method, unless *Allow payments without a payment method* is on.
-
-## Price categories
-
-When *Price categories* is on, a course has three prices (A, B and C), and each student can have a category. The price of an enrollment is then the price of the course for the student's category, unless a price was set by hand for this enrollment. This lets a school apply reduced prices to some groups of students without adding a discount at each checkout.
 
 ## Scholarships
 
@@ -44,22 +59,29 @@ Scholarships are attached to enrollments from the enrollment page, and listed in
 
 ## Edge cases
 
-- Deleting an enrollment deletes its invoice lines, and the invoices left without any line. When *Invoices can be deleted* is off in the settings, invoices are kept once issued, and the enrollments they bill cannot be deleted. See [Enrollments](enrollments.md#deleting-an-enrollment).
+- An enrollment that is on an invoice, even a canceled one, cannot be deleted. See [Enrollments](enrollments.md#deleting-an-enrollment).
+- Transferring an enrollment does not cancel its invoices, since the payment usually follows the student.
 - Fees, books, discounts and taxes are lines of the invoice, not separate products with their own status: only enrollments are marked as paid.
 
 ## Decisions
 
 - **Paying in several times is one invoice with several payments.** The Backpack versions had *scheduled payments*: installments of an enrollment, each one invoiced on its own, the enrollment being paid with the last one. They could no longer be created in the Filament version, and they doubled the normal path, so they were removed in favour of one invoice that receives several payments. Following the due dates of the installments is not covered.
+- **Partially paid is a status of the invoice, not of the enrollment.** The enrollment stays *pending* until it is paid in full: the statuses of enrollments decide who counts in the statistics and takes a spot, and a student who paid a deposit is enrolled like one who has not paid yet.
+- **No overpayment, no credit.** An overpayment would have to become a credit for the client, which Academico does not have: payments are refused beyond the total.
+- **Invoices are canceled, not deleted or changed.** Deleting an invoice left the enrollment paid, lost its payments and gave its number to the next invoice. The *Invoices can be deleted* setting was removed. A canceled invoice keeps its number, so the numbering has no gap.
+- **Price categories were removed.** Courses had three prices (A, B and C) and students a category, a feature made for a single institution. A price set on the enrollment, or a discount at checkout, does the same.
 - **Reductions are discounts.** Coupons could be defined in the settings since 2019, but no checkout ever used them, and the checkout is only used by staff, who apply a discount or enter a negative line instead. They were removed.
 
 ## Open questions
 
-- Payments added to an invoice after the checkout do not mark the enrollment as paid, even when they complete the total: the status has to be changed by hand.
-- Deleting an invoice does not mark its enrollment as unpaid again.
+- Taxes are computed when the checkout opens, on the price of the enrollment, and not again when the cart changes.
+- The PDF of an invoice reads the course, period and level of the enrollment when it is printed: they change if the student changes course.
+- Refunds are not recorded: a refunded enrollment's invoice is canceled, but the money given back is not.
+- Invoice types can only be created by the seeders.
 
 ## In the code
 
-- `App\Filament\Pages\CheckoutPage`: the checkout, and `markPaidProductsIfFullyPaid()`.
-- Models: `App\Models\Invoice` (numbering in `setNumber()` and `getInvoiceReferenceAttribute()`), `InvoiceDetail`, `Payment`, `Fee`, `Book`, `Discount`, `Tax`.
+- `App\Filament\Pages\CheckoutPage`: the checkout, and `validateCart()`.
+- Models: `App\Models\Invoice` (statuses in `refreshStatus()` and `cancel()`, numbering in `setNumber()`), `InvoiceDetail` and `Payment` (which refresh the status of their invoice), `Enrollment` (`canBeCheckedOut()`, `refreshPaymentStatus()`, `cancelInvoices()`), `Fee`, `Book`, `Discount`, `Tax`.
+- `App\Filament\Actions\CancelInvoiceAction`, and the payment fields in `PaymentsRelationManager::paymentFields()`, also used by *Add a payment* on the enrollment page.
 - `App\Services\InvoiceService`: the invoice PDF.
-- Listeners: `MarkProductsAsUnpaid` (deleted invoices), `DeleteEnrollmentData` (deleted enrollments).
