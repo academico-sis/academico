@@ -10,7 +10,7 @@ trait PriceTrait
     {
         return new Attribute(
             get: fn ($value) => $value / 100,
-            set: fn ($value) => $value * 100,
+            set: fn ($value) => $value === null ? null : (int) round((float) $value * 100),
         );
     }
 

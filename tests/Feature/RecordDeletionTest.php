@@ -4,6 +4,8 @@ namespace Tests\Feature;
 
 use App\Filament\Resources\Enrollments\Pages\ListEnrollments;
 use App\Filament\Resources\Enrollments\Pages\ViewEnrollment;
+use App\Filament\Resources\Invoices\InvoiceResource;
+use App\Filament\Resources\Invoices\Pages\ListInvoices;
 use App\Filament\Resources\Invoices\Pages\ViewInvoice;
 use App\Filament\Resources\Students\Pages\EditStudent;
 use App\Models\Attendance;
@@ -26,8 +28,9 @@ use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
- * Enrollments and invoices can be deleted for good, unless the settings keep them for the record.
- * Filament refuses to run hidden actions, so checking that an action is hidden is enough.
+ * Enrollments can be deleted for good, unless the settings keep them for the record. Invoices are always kept,
+ * and so are the enrollments they bill. Filament refuses to run hidden actions, so checking that an action is
+ * hidden is enough.
  */
 class RecordDeletionTest extends TestCase
 {
@@ -53,7 +56,7 @@ class RecordDeletionTest extends TestCase
         $this->actingAs($admin);
     }
 
-    public function test_deleting_an_enrollment_deletes_its_modules_attendance_and_invoice(): void
+    public function test_deleting_an_enrollment_deletes_its_modules_and_attendance(): void
     {
         $course = Course::factory()->create(['period_id' => $this->period->id]);
         $module = Course::factory()->create(['period_id' => $this->period->id, 'parent_course_id' => $course->id]);
@@ -64,7 +67,6 @@ class RecordDeletionTest extends TestCase
             'student_id' => $student->id,
             'event_id' => Event::factory()->create(['course_id' => $module->id])->id,
         ]);
-        $invoice = $this->invoice($enrollment);
 
         Livewire::test(ViewEnrollment::class, ['record' => $enrollment->id])
             ->callAction('delete')
@@ -73,8 +75,6 @@ class RecordDeletionTest extends TestCase
         $this->assertModelMissing($enrollment);
         $this->assertModelMissing($moduleEnrollment);
         $this->assertModelMissing($attendance);
-        $this->assertModelMissing($invoice);
-        $this->assertDatabaseCount('invoice_details', 0);
     }
 
     public function test_enrollments_cannot_be_deleted_when_the_settings_keep_them(): void
@@ -91,17 +91,25 @@ class RecordDeletionTest extends TestCase
         $this->assertModelExists($enrollment);
     }
 
-    public function test_invoiced_enrollments_are_kept_when_invoices_cannot_be_deleted(): void
+    public function test_invoices_and_the_enrollments_they_bill_are_kept(): void
     {
-        config()->set('settings.invoices_can_be_deleted', false);
         $invoicedEnrollment = $this->enrollment();
         $invoice = $this->invoice($invoicedEnrollment);
+        $invoicedStudent = $invoicedEnrollment->student;
         $enrollment = $this->enrollment();
 
         Livewire::test(ViewEnrollment::class, ['record' => $invoicedEnrollment->id])
             ->assertActionHidden('delete');
-        Livewire::test(ViewInvoice::class, ['record' => $invoice->id])
+        Livewire::test(EditStudent::class, ['record' => $invoicedStudent->id])
             ->assertActionHidden('delete');
+        Livewire::test(ViewInvoice::class, ['record' => $invoice->id])
+            ->assertActionDoesNotExist('delete')
+            ->assertActionDoesNotExist('edit');
+        Livewire::test(ListInvoices::class)
+            ->assertActionDoesNotExist(TestAction::make('delete')->table($invoice))
+            ->assertActionDoesNotExist(TestAction::make('delete')->table()->bulk());
+        $this->assertFalse(InvoiceResource::canDelete($invoice));
+        $this->assertFalse(InvoiceResource::canEdit($invoice));
 
         Livewire::test(ListEnrollments::class)
             ->selectTableRecords([$invoicedEnrollment->id, $enrollment->id])
@@ -125,17 +133,6 @@ class RecordDeletionTest extends TestCase
 
         $this->assertModelExists($enrolledStudent);
         $this->assertModelMissing($student);
-    }
-
-    public function test_deleting_a_student_deletes_the_invoices_of_their_enrollments(): void
-    {
-        $enrollment = $this->enrollment();
-        $invoice = $this->invoice($enrollment);
-
-        $enrollment->student->delete();
-
-        $this->assertModelMissing($enrollment);
-        $this->assertModelMissing($invoice);
     }
 
     private function enrollment(): Enrollment

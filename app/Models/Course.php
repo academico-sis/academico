@@ -374,22 +374,6 @@ class Course extends Model
         return $this->volume + $this->remote_volume;
     }
 
-    public function priceB(): Attribute
-    {
-        return new Attribute(
-            get: fn ($value) => $value / 100,
-            set: fn ($value) => $value * 100,
-        );
-    }
-
-    public function priceC(): Attribute
-    {
-        return new Attribute(
-            get: fn ($value) => $value / 100,
-            set: fn ($value) => $value * 100,
-        );
-    }
-
     public function hourlyPrice(): Attribute
     {
         return new Attribute(

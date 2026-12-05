@@ -14,8 +14,6 @@ return [
 
     'allow_empty_payment_methods' => false,
 
-    'price_categories_enabled' => false,
-
     'skip_invoice_data_step' => false,
 
     'add_books_to_invoices' => true,

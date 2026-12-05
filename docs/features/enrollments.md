@@ -9,8 +9,8 @@ A school enrolls most students in a few weeks at the start of each period, often
 ## How it works
 
 - Students are enrolled from the student page (*Enroll*), or from the enrollments page of a course. The list of courses shows the schedule, the teacher, the room and the number of students, filtered on the current period.
-- A new enrollment is *pending*. Its price is not stored: it follows the price of the course, or the [price category](../glossary.md#students-and-enrollments) of the student, until someone sets a price for this enrollment.
-- The checkout invoices the enrollment and records the payments. When the invoice is fully paid, the enrollment becomes *paid*. See [Invoicing and payments](invoicing.md).
+- A new enrollment is *pending*. Its price is not stored: it follows the price of the course, until someone sets a price for this enrollment.
+- The checkout invoices the enrollment and records the payments; *Add a payment* records the next ones. When the invoice is fully paid, the enrollment becomes *paid*. See [Invoicing and payments](invoicing.md).
 - From the enrollment page, staff can change the price, change the status, move the student to another course, delete the enrollment, add a scholarship, and add comments.
 
 ## Statuses
@@ -25,6 +25,8 @@ A school enrolls most students in a few weeks at the start of each period, often
 
 Only *pending* and *paid* enrollments are active: they count in the statistics, in the number of students of a course and in its spots, and only they are shown in the student portal. The other statuses keep a trace of what happened, and are set by hand from the enrollment page.
 
+When an invoiced enrollment becomes *Canceled* or *Refund*, the status form offers to cancel its invoices too (on by default): nothing is owed on them any more, and their payments are kept. Turn it off when the school keeps what was paid, such as a registration fee.
+
 ## Rules
 
 - **A student is enrolled at most once in a course.** Enrolling a student who already has an active enrollment in the course is refused, so that payments and attendance are not split between two enrollments.
@@ -36,11 +38,11 @@ Only *pending* and *paid* enrollments are active: they count in the statistics, 
 
 ## Deleting an enrollment
 
-The *Delete* action of the enrollment page, and the bulk deletion of the list of enrollments, delete the enrollment for good, with its child enrollments, the attendance of the student in the course, and its invoice lines (and the invoices that have no other line). Use it for mistakes, such as a student enrolled in the wrong course before any payment. It needs the `enrollments.delete` permission (administrators, by default).
+The *Delete* action of the enrollment page, and the bulk deletion of the list of enrollments, delete the enrollment for good, with its child enrollments and the attendance of the student in the course. Use it for mistakes, such as a student enrolled in the wrong course before any payment. An enrollment that is on an invoice, even a canceled one, is always kept, since invoices are kept as issued. It needs the `enrollments.delete` permission (administrators, by default).
 
 To keep a trace of a student who stopped coming or was refunded, change the status of the enrollment to *Canceled*, *Transferred* or *Refund* instead. The confirmation of the *Delete* action says so, because the two have similar names but very different effects.
 
-Schools that must keep every enrollment, for their accounts or their reports, turn off *Enrollments can be deleted* in the [settings](../settings.md#features). When *Invoices can be deleted* is off, an enrollment that is on an invoice cannot be deleted either, since deleting it would change the invoice.
+Schools that must keep every enrollment, for their accounts or their reports, turn off *Enrollments can be deleted* in the [settings](../settings.md#features).
 
 ## Edge cases
 
@@ -51,11 +53,11 @@ Schools that must keep every enrollment, for their accounts or their reports, tu
 ## Open questions
 
 - Moving a student to another course does not record them as excused for the sessions of the new course that already took place, as a new enrollment does.
-- Changing the status to *Canceled*, *Transferred* or *Refund* does not change the invoices or payments of the enrollment: the refund itself is not recorded in Academico.
+- The refund itself is not recorded in Academico: refunding an enrollment cancels its invoices, but keeps their payments.
 
 ## In the code
 
 - `App\Models\Student::enroll()` and `getEnrollmentRefusalReason()`: enrolling a student, and the reasons for a refusal.
-- `App\Models\Enrollment`: statuses (`ENROLLMENT_STATUSES_TO_COUNT_IN_STATS`), price, `canBeDeleted()`.
-- Listeners: `AddPastAttendance` (late enrollments), `CleanChildrenEnrollments` and `UpdateChildrenEnrollments` (course and status changes), `DeleteEnrollmentData` (child enrollments, attendance and invoice lines of a deleted enrollment).
+- `App\Models\Enrollment`: statuses (`ENROLLMENT_STATUSES_TO_COUNT_IN_STATS`), price, `canBeDeleted()`, `canBeCheckedOut()`.
+- Listeners: `AddPastAttendance` (late enrollments), `CleanChildrenEnrollments` and `UpdateChildrenEnrollments` (course and status changes), `DeleteEnrollmentData` (child enrollments and attendance of a deleted enrollment).
 - Pages: `App\Filament\Resources\Students\Pages\EnrollStudent`, `App\Filament\Resources\Enrollments\Pages\ViewEnrollment` and `ChangeEnrollmentCourse`, `App\Filament\Resources\Courses\Pages\CourseEnrollments`.

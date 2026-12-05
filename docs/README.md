@@ -11,7 +11,7 @@ From a technical standpoint, Academico is a simple application: most of its valu
   - [Enrollments](features/enrollments.md): statuses, modules, course changes and cancellations.
   - [Attendance](features/attendance.md): taking attendance, following up absences, and the notifications.
   - [Evaluation](features/evaluation.md): grades, skills, results, result sheets and certificates.
-  - [Invoicing and payments](features/invoicing.md): checkout, invoices, payments, price categories.
+  - [Invoicing and payments](features/invoicing.md): checkout, invoices, payments, invoice statuses.
   - [Teacher leaves and hours](features/teachers.md): leaves, substitutes, and the hours of each teacher.
   - [Reports](features/reports.md): the figures of the school, and how they are counted.
 - [Settings](settings.md): what each setting changes.

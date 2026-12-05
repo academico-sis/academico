@@ -44,7 +44,6 @@ All are off by default. See [Attendance](features/attendance.md#notifications) a
 | Reports start from period | The first period shown in the internal and gender reports. |
 | External reports start from period | The first period shown in the external report. |
 | Enrollments can be deleted | Lets staff with the `enrollments.delete` permission delete enrollments for good, and delete students who have enrollments (on by default). Off, enrollments are kept for the record: staff change their status to *Canceled*, *Transferred* or *Refund* instead. See [Enrollments](features/enrollments.md#deleting-an-enrollment). |
-| Invoices can be deleted | Lets administrators delete invoices (on by default). Off, invoices are kept once issued, and so are the enrollments they bill, since deleting an enrollment deletes its invoice lines. |
 
 ### Registration
 
@@ -64,7 +63,6 @@ See [Invoicing and payments](features/invoicing.md).
 |---|---|
 | Show invoices and payments | Shows the invoices and payments in the *Accounting* menu. Checkout is available either way. |
 | Invoice numbering | *Automatic*: numbered by invoice type and year, such as `FA26-7`. *Manual*: the receipt number entered at checkout. |
-| Price categories | Courses have three prices (A, B, C), and each student a category that chooses the price. |
 | Add the course books to the cart at checkout | The books of the course are added to the cart (on by default). |
 | Invoices only contain enrollments | Hides the *Add fee* field at checkout, and lets Academico compute the balance of each enrollment. |
 | Allow payments without a payment method | The payment method becomes optional at checkout. |

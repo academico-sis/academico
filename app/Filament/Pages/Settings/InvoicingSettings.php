@@ -34,8 +34,6 @@ class InvoicingSettings extends SettingsPage
                             'manual' => __('Manual, with the receipt number entered at checkout'),
                         ])
                         ->required(),
-                    Toggle::make('invoicing.price_categories_enabled')
-                        ->label(__('Price categories')),
                     Toggle::make('invoicing.add_books_to_invoices')
                         ->label(__('Add the course books to the cart at checkout')),
                     Toggle::make('invoicing.invoices_contain_enrollments_only')

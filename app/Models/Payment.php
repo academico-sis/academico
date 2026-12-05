@@ -20,6 +20,13 @@ class Payment extends Model
 
     protected $appends = ['date_for_humans', 'value_with_currency'];
 
+    /** Each payment changes what remains to be paid on its invoice */
+    protected static function booted(): void
+    {
+        static::saved(fn (Payment $payment) => $payment->invoice?->refreshStatus());
+        static::deleted(fn (Payment $payment) => $payment->invoice?->refreshStatus());
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()->logUnguarded();
@@ -30,6 +37,11 @@ class Payment extends Model
     | FUNCTIONS
     |--------------------------------------------------------------------------
     */
+
+    public function valueInCents(): int
+    {
+        return (int) round((float) $this->getAttributes()['value']);
+    }
 
     /*
     |--------------------------------------------------------------------------

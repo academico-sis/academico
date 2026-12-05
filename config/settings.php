@@ -10,9 +10,7 @@ return [
     'external_courses_enabled' => false,
     'attendance_reports_enabled' => false,
     /*
-     * Whether enrollments and invoices can be deleted for good. When they cannot, enrollments are kept
-     * with another status, and invoices are kept once issued, with the enrollments they bill.
+     * Whether enrollments can be deleted for good. When they cannot, enrollments are kept with another status.
      */
     'enrollments_can_be_deleted' => true,
-    'invoices_can_be_deleted' => true,
 ];

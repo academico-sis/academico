@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Invoices;
 
-use App\Filament\Resources\Invoices\Pages\EditInvoice;
+use App\Filament\Actions\CancelInvoiceAction;
 use App\Filament\Resources\Invoices\Pages\ListInvoices;
 use App\Filament\Resources\Invoices\Pages\ViewInvoice;
 use App\Filament\Resources\Invoices\RelationManagers\InvoiceDetailsRelationManager;
@@ -12,13 +12,7 @@ use App\Services\InvoiceService;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
-use Filament\Actions\BulkActionGroup;
-use Filament\Actions\DeleteAction;
-use Filament\Actions\DeleteBulkAction;
-use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
-use Filament\Forms\Components\Select;
-use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
@@ -47,12 +41,12 @@ class InvoiceResource extends Resource
         return auth()->user()?->hasRole('admin') ?? false;
     }
 
-    /** Invoices are kept once issued when the settings forbid deleting them */
+    /** Invoices are kept as issued: they are canceled rather than changed or deleted */
     public static function getAuthorizationResponse(string|UnitEnum $action, ?Model $record = null): Response
     {
         $action = $action instanceof UnitEnum ? ($action instanceof BackedEnum ? $action->value : $action->name) : $action;
 
-        if (in_array($action, ['delete', 'deleteAny', 'forceDelete', 'forceDeleteAny'], true) && ! ($record ?? new Invoice)->canBeDeleted()) {
+        if (in_array($action, ['create', 'update', 'delete', 'deleteAny', 'forceDelete', 'forceDeleteAny', 'replicate'], true)) {
             return Response::deny();
         }
 
@@ -61,8 +55,7 @@ class InvoiceResource extends Resource
 
     public static function shouldRegisterNavigation(): bool
     {
-        return config('invoicing.accounting_enabled')
-            && ! config('invoicing.price_categories_enabled');
+        return (bool) config('invoicing.accounting_enabled');
     }
 
     public static function getNavigationGroup(): ?string
@@ -86,45 +79,6 @@ class InvoiceResource extends Resource
             ->with(['invoiceType', 'payments', 'invoiceDetails']);
     }
 
-    public static function form(Schema $schema): Schema
-    {
-        return $schema
-            ->components([
-                DatePicker::make('date')
-                    ->label(__('Date'))
-                    ->required(),
-                Select::make('invoice_type_id')
-                    ->relationship('invoiceType', 'name')
-                    ->label(__('Invoice Type'))
-                    ->preload()
-                    ->required(),
-                TextInput::make('invoice_number')
-                    ->label(__('Invoice Number'))
-                    ->numeric()
-                    ->visible(fn () => config('invoicing.invoice_numbering') !== 'manual'),
-                TextInput::make('receipt_number')
-                    ->label(__('Receipt Number'))
-                    ->visible(fn () => config('invoicing.invoice_numbering') === 'manual'),
-                TextInput::make('client_name')
-                    ->label(__('Name'))
-                    ->required()
-                    ->maxLength(255),
-                TextInput::make('client_idnumber')
-                    ->label(__('ID Number'))
-                    ->maxLength(255),
-                TextInput::make('client_address')
-                    ->label(__('Address'))
-                    ->maxLength(255),
-                TextInput::make('client_email')
-                    ->label(__('Email'))
-                    ->email()
-                    ->maxLength(255),
-                TextInput::make('client_phone')
-                    ->label(__('Phone'))
-                    ->maxLength(255),
-            ]);
-    }
-
     public static function infolist(Schema $schema): Schema
     {
         $currencySymbol = config('academico.currency_symbol');
@@ -140,6 +94,11 @@ class InvoiceResource extends Resource
                     ->schema([
                         TextEntry::make('invoice_reference')
                             ->label(__('Invoice #')),
+                        TextEntry::make('status')
+                            ->label(__('Status'))
+                            ->badge()
+                            ->formatStateUsing(fn (Invoice $record): string => $record->status_label)
+                            ->color(fn (Invoice $record): string => Invoice::statusColor($record->status)),
                         TextEntry::make('date')
                             ->label(__('Date'))
                             ->date(),
@@ -168,14 +127,14 @@ class InvoiceResource extends Resource
                     ->label(__('Invoice'))
                     ->state(fn ($record) => $record->invoice_reference.' · '.$record->invoiceType?->name)
                     ->description(fn ($record) => $record->client_name.' · '.$record->date?->isoFormat('ll'))
-                    ->searchable(query: fn ($query, $search) => $query->where('client_name', 'like', "%{$search}%")->orWhere('invoice_number', 'like', "%{$search}%"))
+                    ->searchable(query: fn ($query, $search) => $query->where('client_name', 'like', "%{$search}%")->orWhere('reference', 'like', "%{$search}%"))
                     ->wrap()
                     ->hiddenFrom('md'),
                 // Desktop columns
                 TextColumn::make('invoice_reference')
                     ->label(__('Invoice #'))
-                    ->searchable(['invoice_number', 'receipt_number'])
-                    ->sortable('invoice_number')
+                    ->searchable(['reference'])
+                    ->sortable(query: fn (Builder $query, string $direction): Builder => $query->orderBy('id', $direction))
                     ->visibleFrom('md'),
                 TextColumn::make('invoiceType.name')
                     ->label(__('Type'))
@@ -205,6 +164,11 @@ class InvoiceResource extends Resource
                     ->searchable()
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->visibleFrom('lg'),
+                TextColumn::make('status')
+                    ->label(__('Status'))
+                    ->badge()
+                    ->formatStateUsing(fn (Invoice $record): string => $record->status_label)
+                    ->color(fn (Invoice $record): string => Invoice::statusColor($record->status)),
                 TextColumn::make('total_price_with_currency')
                     ->label(__('Total'))
                     ->sortable(false),
@@ -233,6 +197,9 @@ class InvoiceResource extends Resource
                             ->when($data['from'], fn ($q, $date) => $q->whereDate('date', '>=', $date))
                             ->when($data['until'], fn ($q, $date) => $q->whereDate('date', '<=', $date));
                     }),
+                SelectFilter::make('status')
+                    ->label(__('Status'))
+                    ->options(Invoice::statusLabels()),
                 SelectFilter::make('invoice_type_id')
                     ->relationship('invoiceType', 'name')
                     ->label(__('Invoice Type'))
@@ -244,13 +211,7 @@ class InvoiceResource extends Resource
                     ->icon(Heroicon::OutlinedArrowDownTray)
                     ->action(fn (Invoice $record): StreamedResponse => app(InvoiceService::class)->download($record)),
                 ActionGroup::make([
-                    EditAction::make(),
-                    DeleteAction::make(),
-                ]),
-            ])
-            ->toolbarActions([
-                BulkActionGroup::make([
-                    DeleteBulkAction::make(),
+                    CancelInvoiceAction::make(),
                 ]),
             ]);
     }
@@ -268,7 +229,6 @@ class InvoiceResource extends Resource
         return [
             'index' => ListInvoices::route('/'),
             'view' => ViewInvoice::route('/{record}'),
-            'edit' => EditInvoice::route('/{record}/edit'),
         ];
     }
 }

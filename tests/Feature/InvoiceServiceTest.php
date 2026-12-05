@@ -52,26 +52,25 @@ class InvoiceServiceTest extends TestCase
         $this->assertStringStartsWith('%PDF', TestResponse::fromBaseResponse($response)->streamedContent());
     }
 
-    public function test_number_is_the_reference_shown_in_the_panel(): void
+    public function test_number_is_the_reference_given_when_the_invoice_was_issued(): void
     {
         $invoice = $this->createInvoice([
             'invoice_type_id' => InvoiceType::factory()->create(['name' => 'FA'])->id,
-            'invoice_number' => 42,
             'receipt_number' => 'R-2026-7',
-            'created_at' => '2026-03-01',
+            'date' => '2026-03-01',
         ]);
 
         app(InvoiceService::class)->download($invoice);
 
-        $this->assertSame('FA26-42', $this->viewData['number']);
-        $this->assertSame($invoice->date->format('d/m/Y'), $this->viewData['date']);
+        $this->assertSame('FA26-1', $this->viewData['number']);
+        $this->assertSame('01/03/2026', $this->viewData['date']);
 
         config(['invoicing.invoice_numbering' => 'manual']);
 
-        $response = app(InvoiceService::class)->download($invoice);
+        $response = app(InvoiceService::class)->download($invoice->fresh());
 
-        $this->assertSame('R-2026-7', $this->viewData['number']);
-        $this->assertStringContainsString('invoice-R-2026-7.pdf', $response->headers->get('Content-Disposition'));
+        $this->assertSame('FA26-1', $this->viewData['number']);
+        $this->assertStringContainsString('invoice-FA26-1.pdf', $response->headers->get('Content-Disposition'));
     }
 
     public function test_seller_is_built_from_institution_config(): void
@@ -225,10 +224,13 @@ class InvoiceServiceTest extends TestCase
      */
     private function createInvoice(array $attributes = []): Invoice
     {
-        return Invoice::factory()->create([
+        $invoice = Invoice::factory()->create([
             'invoice_type_id' => InvoiceType::factory()->create()->id,
             'date' => now(),
             ...$attributes,
         ]);
+        $invoice->setNumber();
+
+        return $invoice;
     }
 }

@@ -41,9 +41,6 @@ class FeatureSettings extends SettingsPage
                     Toggle::make('settings.enrollments_can_be_deleted')
                         ->label(__('Enrollments can be deleted'))
                         ->helperText(__('When this is off, enrollments are kept for the record: change their status to Canceled, Transferred or Refund instead.')),
-                    Toggle::make('settings.invoices_can_be_deleted')
-                        ->label(__('Invoices can be deleted'))
-                        ->helperText(__('When this is off, invoices are kept once they are issued, and so are the enrollments they bill.')),
                 ]),
             Section::make(__('Reports'))
                 ->columns(2)

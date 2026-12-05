@@ -21,6 +21,13 @@ class InvoiceDetail extends Model
 
     protected $appends = ['price_with_currency'];
 
+    /** Adding, changing or removing a line changes what remains to be paid on the invoice */
+    protected static function booted(): void
+    {
+        static::saved(fn (InvoiceDetail $invoiceDetail) => $invoiceDetail->invoice?->refreshStatus());
+        static::deleted(fn (InvoiceDetail $invoiceDetail) => $invoiceDetail->invoice?->refreshStatus());
+    }
+
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults()->logUnguarded();
@@ -42,6 +49,12 @@ class InvoiceDetail extends Model
     public function getFinalPriceAttribute($value)
     {
         return $value ? $value / 100 : $this->price;
+    }
+
+    /** The price of the line times its quantity, in cents */
+    public function totalInCents(): int
+    {
+        return (int) round((float) $this->getAttributes()['price'] * (float) $this->quantity);
     }
 
     public function getTotalPriceAttribute($value)

@@ -10,7 +10,7 @@ A feature page explains the decisions that the code does not: the need behind th
 - [Enrollments](enrollments.md): statuses, modules, course changes and cancellations.
 - [Attendance](attendance.md): taking attendance, following up absences, and the notifications.
 - [Evaluation](evaluation.md): grades, skills, results, result sheets and certificates.
-- [Invoicing and payments](invoicing.md): checkout, invoices, payments, price categories.
+- [Invoicing and payments](invoicing.md): checkout, invoices, payments, invoice statuses.
 - [Teacher leaves and hours](teachers.md): leaves, substitutes, and the hours of each teacher.
 - [Reports](reports.md): the figures of the school, and how they are counted.
 
