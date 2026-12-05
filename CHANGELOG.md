@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-05
+
+More features inherited from the Backpack versions are removed, and invoices are generated with mPDF. The migrations drop the data that the removed features held: back up the database before upgrading.
+
 ### Added
 
 - Two settings, in *Settings > General settings > Features*, choose whether enrollments and invoices can be deleted for good. Both are on, as before. When enrollments cannot be deleted, staff change their status to Canceled, Transferred or Refund instead, and students who have enrollments cannot be deleted either. When invoices cannot be deleted, invoices are kept once issued, and so are the enrollments they bill, since deleting an enrollment deletes its invoice lines.
@@ -39,7 +43,7 @@ More features inherited from the Backpack version are removed from the core appl
 
 ## [4.0.0] - 2026-12-04
 
-The Filament version: Academico is rewritten with Filament instead of Backpack for Laravel. It starts from the database structure of the Backpack versions, but features that were developed for specific institutions, or that nothing used anymore, are removed from the core application, with the tables and columns that held their data (see Removed). Back up the database and files, and read the "Upgrading from a Backpack version" section of the README, before running the migrations on a Backpack install.
+The Filament version: Academico is rewritten with Filament instead of Backpack for Laravel. It starts from the database structure of the Backpack versions, but features that were developed for specific institutions, or that nothing used anymore, are removed from the core application, with the tables and columns that held their data (see Removed). Back up the database and files, and read [Upgrading from a Backpack version](docs/hosting/upgrading-from-backpack.md), before running the migrations on a Backpack install.
 
 ### Added
 
@@ -188,3 +192,8 @@ Academico is rewritten with Laravel 5.7 and Backpack for Laravel 3. This is the 
 ## [1.0.0] - 2016
 
 The first version of Academico, built with CodeIgniter. It is not part of this repository.
+
+[Unreleased]: https://github.com/academico-sis/academico/compare/v4.2.0...HEAD
+[4.2.0]: https://github.com/academico-sis/academico/compare/v4.1.0...v4.2.0
+[4.1.0]: https://github.com/academico-sis/academico/compare/v4.0.0...v4.1.0
+[4.0.0]: https://github.com/academico-sis/academico/releases/tag/v4.0.0
