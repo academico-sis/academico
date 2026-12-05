@@ -48,6 +48,10 @@ The migrations fill in the status and reference of existing invoices, drop the p
 - The unused `has_book_for_course` attribute of enrollments.
 - Price categories: the prices B and C of courses, the category of students and the *Price categories* setting, made for a single institution. When the setting was on, a migration stores the price of the student's category on each enrollment that followed it, so that its price does not change.
 
+### Security
+
+- Image uploads (logo, certificate signature and background, student photos) refuse SVG files, which can run scripts when opened.
+
 ## [4.2.0] - 2026-12-05
 
 More features inherited from the Backpack versions are removed, and invoices are generated with mPDF. The migrations drop the data that the removed features held: back up the database before upgrading.

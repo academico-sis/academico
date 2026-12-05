@@ -182,6 +182,8 @@ class StudentResource extends Resource
                                     ->collection('profile-picture')
                                     ->conversion('thumb')
                                     ->image()
+                                    // Filament accepts any image/* type: Laravel's image rule refuses SVG, which can carry scripts
+                                    ->rule('image')
                                     ->nullable(),
                                 Select::make('profession_id')
                                     ->label(__('Profession'))

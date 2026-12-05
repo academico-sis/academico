@@ -251,6 +251,20 @@ class GeneralSettingsPageTest extends TestCase
         Storage::disk('public')->assertExists(config('academico.logo'));
     }
 
+    public function test_logo_cannot_be_an_svg_image(): void
+    {
+        Storage::fake('public');
+        $svg = UploadedFile::fake()->createWithContent('logo.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>');
+
+        Livewire::test(InstitutionSettings::class)
+            ->fillForm(['academico.logo' => $svg])
+            ->call('save')
+            ->assertHasFormErrors(['academico.logo']);
+
+        $this->assertNull(config('academico.logo'));
+        $this->assertEmpty(Storage::disk('public')->allFiles());
+    }
+
     public function test_panel_shows_the_institution_logo(): void
     {
         app(Settings::class)->set(['academico.logo' => 'settings/logo.png']);

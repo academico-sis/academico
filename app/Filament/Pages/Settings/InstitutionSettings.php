@@ -46,6 +46,8 @@ class InstitutionSettings extends SettingsPage
                     FileUpload::make('academico.logo')
                         ->label(__('Logo'))
                         ->image()
+                        // Filament accepts any image/* type: Laravel's image rule refuses SVG, which can carry scripts
+                        ->rule('image')
                         ->disk('public')
                         ->directory('settings')
                         ->visibility('public')

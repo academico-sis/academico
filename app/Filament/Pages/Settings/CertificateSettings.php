@@ -57,6 +57,8 @@ class CertificateSettings extends SettingsPage
                     FileUpload::make('certificates.signature')
                         ->label(__('Signature'))
                         ->image()
+                        // Filament accepts any image/* type: Laravel's image rule refuses SVG, which can carry scripts
+                        ->rule('image')
                         ->disk('local')
                         ->directory('settings')
                         ->visibility('private')
@@ -65,6 +67,8 @@ class CertificateSettings extends SettingsPage
                         ->label(__('Background image'))
                         ->helperText(__('Covers the whole page, in landscape A4 format.'))
                         ->image()
+                        // Filament accepts any image/* type: Laravel's image rule refuses SVG, which can carry scripts
+                        ->rule('image')
                         ->disk('local')
                         ->directory('settings')
                         ->visibility('private')
