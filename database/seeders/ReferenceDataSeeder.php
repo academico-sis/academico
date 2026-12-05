@@ -7,6 +7,7 @@ use App\Models\Campus;
 use App\Models\ContactRelationship;
 use App\Models\EnrollmentStatusType;
 use App\Models\EvaluationType;
+use App\Models\InvoiceType;
 use App\Models\LeaveType;
 use App\Models\Paymentmethod;
 use App\Models\ResultType;
@@ -26,6 +27,7 @@ class ReferenceDataSeeder extends Seeder
         $this->seedSkillScales();
         $this->seedLeaveTypes();
         $this->seedPaymentMethods();
+        $this->seedInvoiceTypes();
     }
 
     /**
@@ -283,6 +285,17 @@ class ReferenceDataSeeder extends Seeder
             'id' => 2,
             'name' => $this->translated(['en' => 'Cash', 'es' => 'Efectivo', 'fr' => 'Espèces', 'pt' => 'Dinheiro']),
             'code' => 'EFECT',
+        ]);
+    }
+
+    /**
+     * A default invoice type, so that a new institution can check out enrollments: the checkout needs one.
+     */
+    protected function seedInvoiceTypes(): void
+    {
+        InvoiceType::create([
+            'name' => 'FAC',
+            'description' => $this->translated(['en' => 'Invoice', 'es' => 'Factura', 'fr' => 'Facture', 'pt' => 'Fatura']),
         ]);
     }
 }

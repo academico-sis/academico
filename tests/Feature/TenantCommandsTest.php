@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\InvoiceType;
 use App\Models\Period;
 use App\Models\Tenant;
 use App\Models\User;
@@ -80,6 +81,7 @@ class TenantCommandsTest extends TestCase
         $this->assertTrue($admin->hasRole('admin'));
         $this->assertSame('Second School', config('academico.company_name'));
         $this->assertSame(1, Period::count());
+        $this->assertSame(['FAC'], InvoiceType::pluck('name')->all(), 'The checkout needs an invoice type');
         Notification::assertSentTo($admin, ResetPassword::class);
     }
 
