@@ -34,8 +34,6 @@ class InvoicingSettings extends SettingsPage
                             'manual' => __('Manual, with the receipt number entered at checkout'),
                         ])
                         ->required(),
-                    Toggle::make('invoicing.allow_scheduled_payments')
-                        ->label(__('Scheduled payments')),
                     Toggle::make('invoicing.price_categories_enabled')
                         ->label(__('Price categories')),
                     Toggle::make('invoicing.add_books_to_invoices')

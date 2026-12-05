@@ -38,26 +38,28 @@ Invoices and payments are listed in the *Accounting* menu, which is shown when *
 
 When *Price categories* is on, a course has three prices (A, B and C), and each student can have a category. The price of an enrollment is then the price of the course for the student's category, unless a price was set by hand for this enrollment. This lets a school apply reduced prices to some groups of students without adding a discount at each checkout.
 
-## Scholarships and scheduled payments
+## Scholarships
 
-- **Scholarships** are attached to enrollments from the enrollment page, and listed in the *Finance* menu.
-- **Scheduled payments** split the price of an enrollment into installments, each with a date, an amount and a status. They are listed in the *Accounting* menu when the setting is on.
+Scholarships are attached to enrollments from the enrollment page, and listed in the *Finance* menu.
 
 ## Edge cases
 
 - Deleting an enrollment deletes its invoice lines, and the invoices left without any line. When *Invoices can be deleted* is off in the settings, invoices are kept once issued, and the enrollments they bill cannot be deleted. See [Enrollments](enrollments.md#deleting-an-enrollment).
-- Fees, books, discounts and taxes are lines of the invoice, not separate products with their own status: only enrollments and scheduled payments are marked as paid.
+- Fees, books, discounts and taxes are lines of the invoice, not separate products with their own status: only enrollments are marked as paid.
+
+## Decisions
+
+- **Paying in several times is one invoice with several payments.** The Backpack versions had *scheduled payments*: installments of an enrollment, each one invoiced on its own, the enrollment being paid with the last one. They could no longer be created in the Filament version, and they doubled the normal path, so they were removed in favour of one invoice that receives several payments. Following the due dates of the installments is not covered.
 
 ## Open questions
 
 - Payments added to an invoice after the checkout do not mark the enrollment as paid, even when they complete the total: the status has to be changed by hand.
 - Deleting an invoice does not mark its enrollment as unpaid again.
-- The panel offers no way to create scheduled payments: the existing ones (from older versions) can be listed, edited and deleted, but not created or checked out.
 - Coupons can be defined in the settings, but the checkout does not use them.
 
 ## In the code
 
 - `App\Filament\Pages\CheckoutPage`: the checkout, and `markPaidProductsIfFullyPaid()`.
-- Models: `App\Models\Invoice` (numbering in `setNumber()` and `getInvoiceReferenceAttribute()`), `InvoiceDetail`, `Payment`, `ScheduledPayment`, `Fee`, `Book`, `Discount`, `Tax`.
+- Models: `App\Models\Invoice` (numbering in `setNumber()` and `getInvoiceReferenceAttribute()`), `InvoiceDetail`, `Payment`, `Fee`, `Book`, `Discount`, `Tax`.
 - `App\Services\InvoiceService`: the invoice PDF.
 - Listeners: `MarkProductsAsUnpaid` (deleted invoices), `DeleteEnrollmentData` (deleted enrollments).

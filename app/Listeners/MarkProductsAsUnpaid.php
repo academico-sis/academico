@@ -27,15 +27,6 @@ class MarkProductsAsUnpaid
                     );
                 }
             }
-
-            foreach ($invoice->scheduledPayments as $scheduledPayment) {
-                if (! $scheduledPayment->product) {
-                    continue;
-                }
-
-                $scheduledPayment->product->update(['status' => 1]);
-                $scheduledPayment->product->enrollment?->markAsUnpaid();
-            }
         } catch (\Throwable $e) {
             $this->reportError($e, 'MarkProductsAsUnpaid::handle', [
                 'invoice_id' => $invoice->id,

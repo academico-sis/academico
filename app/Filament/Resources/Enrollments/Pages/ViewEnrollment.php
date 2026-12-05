@@ -95,7 +95,7 @@ class ViewEnrollment extends ViewRecord
     protected function getInvoicesHtml(): string
     {
         $enrollment = $this->getRecord();
-        $invoices = $enrollment->relatedInvoices()->unique('id');
+        $invoices = $enrollment->invoices()->unique('id');
 
         if ($invoices->isEmpty()) {
             return '<p class="text-sm text-gray-500">'.__('No invoices').'</p>';

@@ -146,14 +146,6 @@ class Enrollment extends Model implements InvoiceableModel
         return $this->invoiceDetails->map(fn (InvoiceDetail $invoiceDetail) => $invoiceDetail->invoice)->filter();
     }
 
-    // also includes invoices for this enrollment's scheduled payments.
-    public function relatedInvoices()
-    {
-        $scheduledPaymentsInvoices = $this->scheduledPayments->map(fn (ScheduledPayment $scheduledPayment) => $scheduledPayment->invoices());
-
-        return $this->invoices()->concat($scheduledPaymentsInvoices)->flatten(1);
-    }
-
     public function comments(): MorphMany
     {
         return $this->morphMany(Comment::class, 'commentable');
@@ -184,27 +176,6 @@ class Enrollment extends Model implements InvoiceableModel
     public function grades(): HasMany
     {
         return $this->hasMany(Grade::class);
-    }
-
-    public function scheduledPayments(): HasMany
-    {
-        return $this->hasMany(ScheduledPayment::class);
-    }
-
-    public function saveScheduledPayments($payments)
-    {
-        $paymentsToDelete = $this->scheduledPayments()->pluck('id')->diff($payments->pluck('id'));
-        ScheduledPayment::whereIn('id', $paymentsToDelete)->delete();
-
-        foreach ($payments as $payment) {
-            $this->scheduledPayments()->updateOrCreate([
-                'id' => $payment->id,
-            ], [
-                'date' => $payment->date,
-                'value' => $payment->value,
-                'status' => $payment->status,
-            ]);
-        }
     }
 
     /*

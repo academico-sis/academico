@@ -48,7 +48,6 @@ class Settings
         'registration.terms_url',
         'registration.rules_url',
         'invoicing.accounting_enabled',
-        'invoicing.allow_scheduled_payments',
         'invoicing.invoice_numbering',
         'invoicing.allow_empty_payment_methods',
         'invoicing.price_categories_enabled',

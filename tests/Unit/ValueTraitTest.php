@@ -3,7 +3,6 @@
 namespace Tests\Unit;
 
 use App\Models\Payment;
-use App\Models\ScheduledPayment;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -34,9 +33,9 @@ class ValueTraitTest extends TestCase
         config()->set('academico.currency_position', 'before');
         config()->set('academico.currency_symbol', '$');
 
-        $scheduledPayment = ScheduledPayment::factory()->create(['value' => 75]);
+        $payment = Payment::factory()->create(['value' => 75]);
 
-        $this->assertEquals('$ 75', $scheduledPayment->value_with_currency);
+        $this->assertEquals('$ 75', $payment->value_with_currency);
     }
 
     public function test_value_with_currency_after(): void
@@ -44,8 +43,8 @@ class ValueTraitTest extends TestCase
         config()->set('academico.currency_position', 'after');
         config()->set('academico.currency_symbol', '€');
 
-        $scheduledPayment = ScheduledPayment::factory()->create(['value' => 100]);
+        $payment = Payment::factory()->create(['value' => 100]);
 
-        $this->assertEquals('100 €', $scheduledPayment->value_with_currency);
+        $this->assertEquals('100 €', $payment->value_with_currency);
     }
 }

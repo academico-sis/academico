@@ -91,7 +91,7 @@ The words used in the application, and the models that hold them in the code. La
 : When the feature is enabled, a course has up to three prices, and each student has a category that tells which one applies to them.
 
 **Scholarship** (`Scholarship`)
-: A scholarship given to an enrollment. See [Invoicing and payments](features/invoicing.md#scholarships-and-scheduled-payments).
+: A scholarship given to an enrollment. See [Invoicing and payments](features/invoicing.md#scholarships).
 
 ## Attendance and evaluation
 
@@ -127,7 +127,7 @@ The words used in the application, and the models that hold them in the code. La
 ## Invoicing and payments
 
 **Products**
-: What can be invoiced: enrollments, fees, books and scheduled payments.
+: What can be invoiced: enrollments, fees and books.
 
 **Fee** (`Fee`)
 : An additional charge, such as a registration fee. Fees marked as default are added to every checkout.
@@ -149,9 +149,6 @@ The words used in the application, and the models that hold them in the code. La
 
 **Payment** (`Payment`) and **payment method** (`Paymentmethod`)
 : An amount received for an invoice, and how it was paid, such as cash or card.
-
-**Scheduled payment** (`ScheduledPayment`)
-: An installment of an enrollment paid in several times, with a date, an amount and a status (pending or paid). Each installment can be invoiced on its own.
 
 ## People and roles
 

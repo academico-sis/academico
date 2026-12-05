@@ -49,11 +49,6 @@ class Invoice extends Model
         return $this->hasMany(InvoiceDetail::class)->where('product_type', Tax::class);
     }
 
-    public function scheduledPayments(): HasMany
-    {
-        return $this->hasMany(InvoiceDetail::class)->where('product_type', ScheduledPayment::class);
-    }
-
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);

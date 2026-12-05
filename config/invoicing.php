@@ -7,8 +7,6 @@
 return [
     'accounting_enabled' => false,
 
-    'allow_scheduled_payments' => false,
-
     /*
      * 'auto' numbers invoices per type and year, 'manual' uses the receipt number entered at checkout.
      */

@@ -64,7 +64,6 @@ See [Invoicing and payments](features/invoicing.md).
 |---|---|
 | Show invoices and payments | Shows the invoices and payments in the *Accounting* menu. Checkout is available either way. |
 | Invoice numbering | *Automatic*: numbered by invoice type and year, such as `FA26-7`. *Manual*: the receipt number entered at checkout. |
-| Scheduled payments | Shows the scheduled payments in the *Accounting* menu, to administrators. They cannot be created in the current version. |
 | Price categories | Courses have three prices (A, B, C), and each student a category that chooses the price. |
 | Add the course books to the cart at checkout | The books of the course are added to the cart (on by default). |
 | Invoices only contain enrollments | Hides the *Add fee* field at checkout, and lets Academico compute the balance of each enrollment. |
