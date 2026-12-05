@@ -112,7 +112,7 @@ class TestSeederTest extends TestCase
 
     private function assertReportsComparePeriodsAndLevels(): void
     {
-        $this->actingAs(User::where('email', 'contact@thomasdebay.com')->firstOrFail());
+        $this->actingAs(User::where('email', 'admin@academico.test')->firstOrFail());
 
         $rows = collect(Livewire::test(InternalReport::class)->get('reportData'));
         $this->assertSame(Year::count(), $rows->where('isYearSummary', true)->count());

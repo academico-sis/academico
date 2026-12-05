@@ -357,7 +357,7 @@ class TestSeeder extends Seeder
         Fee::factory()->create(['name' => 'Late Registration Fee', 'price' => 15, 'product_code' => 'LATE']);
 
         $this->admin = User::factory()->create([
-            'email' => 'contact@thomasdebay.com',
+            'email' => 'admin@academico.test',
             'firstname' => 'Admin',
             'lastname' => 'User',
             'password' => self::PASSWORD,
@@ -1326,7 +1326,7 @@ class TestSeeder extends Seeder
 
         app(Settings::class)->set(array_filter([
             'demo_accounts' => [
-                ['role' => 'Administrator', 'email' => 'contact@thomasdebay.com', 'password' => 'secret'],
+                ['role' => 'Administrator', 'email' => 'admin@academico.test', 'password' => 'secret'],
                 ['role' => 'Secretary', 'email' => 'secretary@academico.test', 'password' => 'secret'],
                 ['role' => 'Teacher', 'email' => 'teacher@academico.test', 'password' => 'secret'],
                 ['role' => 'Student', 'email' => 'student@academico.test', 'password' => 'secret'],

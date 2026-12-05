@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- The administrator account created by the seeders is now `admin@academico.test` (password `secret`), like the other sample accounts, instead of a personal address. Databases seeded before keep their account and its address.
+
 ## [4.2.0] - 2026-12-05
 
 More features inherited from the Backpack versions are removed, and invoices are generated with mPDF. The migrations drop the data that the removed features held: back up the database before upgrading.
