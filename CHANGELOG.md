@@ -12,6 +12,7 @@ The migrations fill in the status and reference of existing invoices, drop the p
 
 ### Added
 
+- Arabic translation (`ar`). The student pages are shown right to left in Arabic, like the admin panel.
 - Invoices have a status: *Unpaid*, *Partially paid*, *Paid* or *Canceled*, shown and filterable in the list of invoices, and on the enrollment page. A migration computes the status of existing invoices from their lines and payments, and leaves the statuses of enrollments as they are.
 - *Cancel the invoice*, on the invoice page and in the list of invoices. A canceled invoice keeps its number and its payments. The action asks for the new status of the enrollment it bills (such as *Pending*, to check it out again), and keeps the current one by default.
 - Changing the status of an invoiced enrollment to *Canceled* or *Refund* offers to cancel its invoices too (on by default).
