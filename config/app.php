@@ -1,6 +1,6 @@
 <?php
 
-$translatableLocales = ['en', 'es', 'fr', 'pt'];
+$translatableLocales = ['en', 'es', 'fr', 'hi', 'pt'];
 
 return [
 
