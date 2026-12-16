@@ -136,7 +136,7 @@ A [hosted version](https://academico-sis.github.io/www/#open-source) is also off
 ## Contributors ✨
 
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
-[![All Contributors](https://img.shields.io/badge/all_contributors-19-orange.svg?style=flat-square)](#contributors-)
+[![All Contributors](https://img.shields.io/badge/all_contributors-20-orange.svg?style=flat-square)](#contributors-)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 
 Thanks goes to these wonderful people for past or current version of this application ([emoji key](https://allcontributors.org/docs/en/emoji-key)):
@@ -169,6 +169,7 @@ Thanks goes to these wonderful people for past or current version of this applic
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/tonghuaroot"><img src="https://avatars.githubusercontent.com/u/23011166?v=4&size=100" width="100px" height="100px" alt="tonghuaroot (童话)"/><br /><sub><b>tonghuaroot (童话)</b></sub></a><br /><a href="#security-tonghuaroot" title="Security">🛡️</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://github.com/M4ru-0x03"><img src="https://avatars.githubusercontent.com/u/153677080?v=4&size=100" width="100px" height="100px" alt="Nathan Lima"/><br /><sub><b>Nathan Lima</b></sub></a><br /><a href="#security-M4ru-0x03" title="Security">🛡️</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://skillbobby.github.io/spiggle/"><img src="https://avatars.githubusercontent.com/u/314001445?v=4&size=100" width="100px" height="100px" alt="Dez (Spiggle)"/><br /><sub><b>Dez (Spiggle)</b></sub></a><br /><a href="#infra-skillbobby" title="Infrastructure (Hosting, Build-Tools, etc)">🚇</a></td>
+      <td align="center" valign="top" width="14.28%"><a href="https://pinsay.dev"><img src="https://avatars.githubusercontent.com/u/23304602?v=4&size=100" width="100px" height="100px" alt="Moamen Abdulraouf"/><br /><sub><b>Moamen Abdulraouf</b></sub></a><br /><a href="#translation-moamen-ui" title="Translation">🌍</a></td>
       <td align="center" valign="top" width="14.28%"><a href="https://noorinfotech.co.in/"><img src="https://avatars.githubusercontent.com/u/286460616?v=4&size=100" width="100px" height="100px" alt="Noor Infotech & Software Solutions"/><br /><sub><b>Noor Infotech & Software Solutions</b></sub></a><br /><a href="#translation-noor-infotech" title="Translation">🌍</a></td>
     </tr>
   </tbody>
