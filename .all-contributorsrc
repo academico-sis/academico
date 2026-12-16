@@ -186,6 +186,15 @@
       "contributions": [
         "translation"
       ]
+    },
+    {
+      "login": "noor-infotech",
+      "name": "Noor Infotech & Software Solutions",
+      "avatar_url": "https://avatars.githubusercontent.com/u/286460616?v=4",
+      "profile": "https://noorinfotech.co.in/",
+      "contributions": [
+        "translation"
+      ]
     }
   ],
   "contributorsPerLine": 7,
