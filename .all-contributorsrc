@@ -177,6 +177,15 @@
       "contributions": [
         "infra"
       ]
+    },
+    {
+      "login": "moamen-ui",
+      "name": "Moamen Abdulraouf",
+      "avatar_url": "https://avatars.githubusercontent.com/u/23304602?v=4",
+      "profile": "https://pinsay.dev",
+      "contributions": [
+        "translation"
+      ]
     }
   ],
   "contributorsPerLine": 7,
