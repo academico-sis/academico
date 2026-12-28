@@ -64,7 +64,7 @@ To explore the application with sample courses, students and enrollments, rebuil
 docker compose exec app php artisan migrate:fresh --seeder=TestSeeder
 ```
 
-Then log in with `admin@academico.test` / `secret`. The test seeder also creates `secretary@academico.test`, `teacher@academico.test` and `student@academico.test`, with the same password.
+Then log in with `admin@academico.test` / `academico-demo`. The test seeder also creates `secretary@academico.test`, `teacher@academico.test` and `student@academico.test`, with the same password.
 
 ### Changing the ports
 
