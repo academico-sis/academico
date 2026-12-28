@@ -41,7 +41,7 @@ services:
 
   # Builds the frontend assets into public/build and rebuilds them when resources change
   assets:
-    image: node:22-slim
+    image: node:26-slim
     container_name: academico-filament-assets
     restart: unless-stopped
     working_dir: /app
