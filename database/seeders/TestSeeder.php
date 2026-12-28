@@ -55,7 +55,10 @@ use Illuminate\Support\Facades\DB;
  */
 class TestSeeder extends Seeder
 {
-    private const PASSWORD = '$2y$10$TKh8H1.PfQx37YgCzwiKb.KjNyWgaHb9cbcoQgdIVFlYg7B77UdFm'; // secret
+    /** Shown on the login page of the demo. Not a common password: browsers warn about those found in data breaches */
+    private const PASSWORD = 'academico-demo';
+
+    private const PASSWORD_HASH = '$2y$10$LCNs2C1g9ezV0dNn7DkEi.m1QNl.lNRvHJS55wwGpYX9H3ahUjH8G';
 
     private const RANDOM_SEED = 1789;
 
@@ -360,7 +363,7 @@ class TestSeeder extends Seeder
             'email' => 'admin@academico.test',
             'firstname' => 'Admin',
             'lastname' => 'User',
-            'password' => self::PASSWORD,
+            'password' => self::PASSWORD_HASH,
             'locale' => 'en',
         ]);
         $this->admin->assignRole('admin');
@@ -369,7 +372,7 @@ class TestSeeder extends Seeder
             'firstname' => 'Marie',
             'lastname' => 'Dupont',
             'email' => 'secretary@academico.test',
-            'password' => self::PASSWORD,
+            'password' => self::PASSWORD_HASH,
             'locale' => 'en',
         ]);
         $this->secretary->assignRole('secretary');
@@ -1321,15 +1324,15 @@ class TestSeeder extends Seeder
      */
     private function listDemoAccounts(Teacher $teacher, Student $student): void
     {
-        $teacher->user->update(['email' => 'teacher@academico.test', 'password' => self::PASSWORD, 'locale' => 'en']);
-        $student->user->update(['email' => 'student@academico.test', 'password' => self::PASSWORD, 'locale' => 'en']);
+        $teacher->user->update(['email' => 'teacher@academico.test', 'password' => self::PASSWORD_HASH, 'locale' => 'en']);
+        $student->user->update(['email' => 'student@academico.test', 'password' => self::PASSWORD_HASH, 'locale' => 'en']);
 
         app(Settings::class)->set(array_filter([
             'demo_accounts' => [
-                ['role' => 'Administrator', 'email' => 'admin@academico.test', 'password' => 'secret'],
-                ['role' => 'Secretary', 'email' => 'secretary@academico.test', 'password' => 'secret'],
-                ['role' => 'Teacher', 'email' => 'teacher@academico.test', 'password' => 'secret'],
-                ['role' => 'Student', 'email' => 'student@academico.test', 'password' => 'secret'],
+                ['role' => 'Administrator', 'email' => 'admin@academico.test', 'password' => self::PASSWORD],
+                ['role' => 'Secretary', 'email' => 'secretary@academico.test', 'password' => self::PASSWORD],
+                ['role' => 'Teacher', 'email' => 'teacher@academico.test', 'password' => self::PASSWORD],
+                ['role' => 'Student', 'email' => 'student@academico.test', 'password' => self::PASSWORD],
             ],
             'academico.company_name' => Tenant::current()?->name,
         ]));
