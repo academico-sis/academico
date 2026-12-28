@@ -9,7 +9,7 @@ COPY app ./app
 RUN npm run build
 
 # Composer, also copied into the development image
-FROM composer:2.11.3 AS composer
+FROM composer:2.11.4 AS composer
 
 # Stage 2: Install PHP dependencies
 FROM composer AS vendor
@@ -20,7 +20,7 @@ COPY . .
 RUN composer dump-autoload --no-dev --optimize
 
 # Stage 3: PHP runtime shared by the development and production images
-FROM dunglas/frankenphp:1.14.1-php8.5.13 AS base
+FROM dunglas/frankenphp:1.14.3-php8.5.14 AS base
 
 WORKDIR /app
 
