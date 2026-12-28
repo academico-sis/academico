@@ -6,7 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-Invoicing is made more reliable: invoices get a status, are kept as issued and canceled rather than deleted, and an enrollment can be paid in several times. Taxes are applied on each invoice line and printed on the PDF, invoices get their own permissions, given to secretaries, and scholarships can have places and a discount.
+## [4.3.0] - 2026-12-28
+
+Invoicing is made more reliable: invoices get a status, are kept as issued and canceled rather than deleted, and an enrollment can be paid in several times. Taxes are applied on each invoice line and printed on the PDF, invoices get their own permissions, given to secretaries, and scholarships can have places and a discount. The interface is also available in Arabic and Hindi.
+
+This release fixes known vulnerabilities in the dependencies and hardens the Docker image: upgrading is recommended for all installs.
 
 The migrations fill in the status and reference of existing invoices, drop the price categories, reset the tax rate of existing invoice lines, which was never applied, and give the invoice permissions to the roles that could check out: back up the database before upgrading.
 
@@ -53,6 +57,7 @@ The migrations fill in the status and reference of existing invoices, drop the p
 
 ### Security
 
+- Updated the PHP dependencies, which fixes the 61 security advisories known for those of 4.2.0, one of them critical (`symfony/psr-http-message-bridge`) and 12 high (among others in Symfony, Guzzle, `openspout/openspout` and `kirschbaum-development/eloquent-power-joins`). The Docker image is updated to PHP 8.5.14 and FrankenPHP 1.14.3.
 - Image uploads (logo, certificate signature and background, student photos) refuse SVG files, which can run scripts when opened.
 - The Docker image ships its own Caddyfile: the default one of FrankenPHP, with the same environment variables, that only runs `public/index.php`. It used to run any PHP file under `public/`, including `public/storage`, where uploaded files are served; uploaded files also get `Content-Security-Policy: script-src 'none'` and `X-Content-Type-Options: nosniff`. Installs that mount their own Caddyfile are not affected.
 - The Docker image uses the production `php.ini` of PHP. It had none, so PHP ran with its built-in defaults, which display errors (`display_errors`) and announce PHP in the response headers (`expose_php`).
@@ -244,7 +249,8 @@ Academico is rewritten with Laravel 5.7 and Backpack for Laravel 3. This is the 
 
 The first version of Academico, built with CodeIgniter. It is not part of this repository.
 
-[Unreleased]: https://github.com/academico-sis/academico/compare/v4.2.0...HEAD
+[Unreleased]: https://github.com/academico-sis/academico/compare/v4.3.0...HEAD
+[4.3.0]: https://github.com/academico-sis/academico/compare/v4.2.0...v4.3.0
 [4.2.0]: https://github.com/academico-sis/academico/compare/v4.1.0...v4.2.0
 [4.1.0]: https://github.com/academico-sis/academico/compare/v4.0.0...v4.1.0
 [4.0.0]: https://github.com/academico-sis/academico/releases/tag/v4.0.0
