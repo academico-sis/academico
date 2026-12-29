@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [4.3.1] - 2026-12-29
+
+This release fixes a security issue in the enrollment page of students. It only affects installs where teachers were given the `enrollments.view` permission, which they do not have by default. There are no migrations to run.
+
 ### Changed
 
 - The sample accounts created by the test seeder have the password `academico-demo` instead of `secret`, which browsers report as found in a data breach. The administrator created by the default seeder keeps `secret`, to be changed after the first login.
@@ -257,7 +261,8 @@ Academico is rewritten with Laravel 5.7 and Backpack for Laravel 3. This is the 
 
 The first version of Academico, built with CodeIgniter. It is not part of this repository.
 
-[Unreleased]: https://github.com/academico-sis/academico/compare/v4.3.0...HEAD
+[Unreleased]: https://github.com/academico-sis/academico/compare/v4.3.1...HEAD
+[4.3.1]: https://github.com/academico-sis/academico/compare/v4.3.0...v4.3.1
 [4.3.0]: https://github.com/academico-sis/academico/compare/v4.2.0...v4.3.0
 [4.2.0]: https://github.com/academico-sis/academico/compare/v4.1.0...v4.2.0
 [4.1.0]: https://github.com/academico-sis/academico/compare/v4.0.0...v4.1.0
