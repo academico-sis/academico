@@ -14,6 +14,7 @@ use Filament\Tables\Concerns\InteractsWithTable;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 
 class EnrollStudent extends Page implements HasTable
@@ -43,7 +44,7 @@ class EnrollStudent extends Page implements HasTable
         $defaultPeriod = Period::get_default_period();
 
         return $table
-            ->query(fn () => Course::query())
+            ->query(fn (): Builder => $this->getEnrollableCoursesQuery())
             ->modelLabel(__('Course'))
             ->pluralModelLabel(__('Courses'))
             ->columns([
@@ -103,7 +104,8 @@ class EnrollStudent extends Page implements HasTable
                     ->getOptionLabelFromRecordUsing(fn ($record) => $record->name)
                     ->label(__('Teacher'))
                     ->searchable()
-                    ->preload(),
+                    ->preload()
+                    ->visible(fn (): bool => auth()->user()->can('enrollments.edit')),
                 SelectFilter::make('level_id')
                     ->relationship('level', 'name')
                     ->label(__('Level'))
@@ -114,6 +116,7 @@ class EnrollStudent extends Page implements HasTable
                 Action::make('enroll')
                     ->label(__('Enroll'))
                     ->icon('heroicon-o-plus-circle')
+                    ->authorize(fn (Course $record): bool => Gate::allows('enroll-in-course', $record))
                     ->disabled(fn (Course $record): bool => filled($this->getEnrollmentRefusalReason($record)))
                     ->tooltip(fn (Course $record): ?string => $this->getEnrollmentRefusalReason($record))
                     ->requiresConfirmation()
@@ -139,6 +142,19 @@ class EnrollStudent extends Page implements HasTable
                         $this->redirect(StudentResource::getUrl('edit', ['record' => $this->getRecord()]));
                     }),
             ]);
+    }
+
+    /**
+     * The courses allowed by the `enroll-in-course` gate: teachers without `enrollments.edit` only get their own.
+     *
+     * @return Builder<Course>
+     */
+    protected function getEnrollableCoursesQuery(): Builder
+    {
+        $user = auth()->user();
+
+        return Course::query()
+            ->unless($user->can('enrollments.edit'), fn (Builder $query): Builder => $query->where('teacher_id', $user->id));
     }
 
     protected function getEnrollmentRefusalReason(Course $course): ?string
