@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - The sample accounts created by the test seeder have the password `academico-demo` instead of `secret`, which browsers report as found in a data breach. The administrator created by the default seeder keeps `secret`, to be changed after the first login.
 
+### Security
+
+- Teachers can only enroll students in their own courses from the *Enroll* page of a student, unless they have the `enrollments.edit` permission. Teachers who had been given `enrollments.view`, which they do not have by default, could enroll students in the courses of other teachers. The page now only lists the courses the user can enroll students in. Reported by [@carfeii](https://github.com/carfeii) and Ugur Celik ([@ucsurf](https://github.com/ucsurf)).
+
 ## [4.3.0] - 2026-12-28
 
 Invoicing is made more reliable: invoices get a status, are kept as issued and canceled rather than deleted, and an enrollment can be paid in several times. Taxes are applied on each invoice line and printed on the PDF, invoices get their own permissions, given to secretaries, and scholarships can have places and a discount. The interface is also available in Arabic and Hindi.

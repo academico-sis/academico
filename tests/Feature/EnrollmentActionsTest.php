@@ -10,6 +10,7 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Period;
 use App\Models\Student;
+use App\Models\Teacher;
 use App\Models\User;
 use App\Models\Year;
 use App\Services\Settings;
@@ -83,6 +84,40 @@ class EnrollmentActionsTest extends TestCase
             ->assertActionEnabled(TestAction::make('enroll')->table($openCourse))
             ->assertActionDisabled(TestAction::make('enroll')->table($fullCourse))
             ->assertActionDisabled(TestAction::make('enroll')->table($enrolledCourse));
+    }
+
+    public function test_enroll_student_page_only_lets_teachers_enroll_in_their_own_courses(): void
+    {
+        $student = Student::factory()->create();
+        $teacher = Teacher::factory()->create();
+        $ownCourse = $this->createCourse(['teacher_id' => $teacher->id]);
+        $otherCourse = $this->createCourse(['teacher_id' => Teacher::factory()->create()->id]);
+        $this->actingAs(User::findOrFail($teacher->id)->givePermissionTo('enrollments.view'));
+
+        Livewire::test(EnrollStudent::class, ['record' => $student->id])
+            ->assertCanSeeTableRecords([$ownCourse])
+            ->assertCanNotSeeTableRecords([$otherCourse])
+            ->call('mountAction', 'enroll', [], ['table' => true, 'recordKey' => (string) $otherCourse->id])
+            ->call('callMountedAction');
+        $this->assertDatabaseMissing('enrollments', ['course_id' => $otherCourse->id]);
+
+        Livewire::test(EnrollStudent::class, ['record' => $student->id])
+            ->callAction(TestAction::make('enroll')->table($ownCourse));
+        $this->assertDatabaseHas('enrollments', ['student_id' => $student->id, 'course_id' => $ownCourse->id]);
+    }
+
+    public function test_enroll_student_page_lets_secretaries_enroll_in_any_course(): void
+    {
+        $student = Student::factory()->create();
+        $course = $this->createCourse(['teacher_id' => Teacher::factory()->create()->id]);
+        $secretary = User::factory()->create();
+        $secretary->assignRole('secretary');
+        $this->actingAs($secretary);
+
+        Livewire::test(EnrollStudent::class, ['record' => $student->id])
+            ->callAction(TestAction::make('enroll')->table($course));
+
+        $this->assertDatabaseHas('enrollments', ['student_id' => $student->id, 'course_id' => $course->id]);
     }
 
     public function test_course_enrollments_page_refuses_a_duplicate_enrollment(): void
